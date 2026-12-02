@@ -164,6 +164,40 @@
   .big.go small { color: #fff3dd; }
   .rec { margin-top: 10px; font-size: 11px; color: #7a5a10; line-height: 1.6; }
   .free { font-size: 10px; color: #2e7d4b; margin-top: 8px; font-weight: 700; }
+
+/* ===== 画面UI・操作性の改善（スマホ縦画面） ===== */
+#btns { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+#btns button { min-width: 0; min-height: 33px; padding: 2px 6px; font-size: 13px; white-space: nowrap; letter-spacing: 0; }
+#btns #bSet { background: linear-gradient(#4a3f8f, #1b1546); border-color: #c9972b; color: #ffe9a8; box-shadow: 0 2px 0 #8a6410; }
+#mini { grid-template-columns: repeat(3, 1fr); gap: 3px; }
+.mi { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; font-size: 11px; padding: 0 7px; white-space: nowrap; line-height: 1.3; }
+.mi b { display: inline; font-size: 14px; }
+#info .disp:first-child { padding: 1px 10px; }
+#info .disp:first-child b { font-size: 26px; line-height: 1.05; }
+#info .disp:first-child span { font-size: 11px; font-weight: 800; }
+#info .disp:nth-child(2) b { font-size: 20px; }
+#info .disp:nth-child(2) small { font-size: 11px; margin-top: 0; }
+#rateRow .lb { font-size: 11px; }
+#rateRow button { min-height: 32px; font-size: 13px; }
+#toolRow button { min-height: 32px; font-size: 13px; }
+#toolRow { gap: 3px; }
+#toolRow #bSpeed, #toolRow #bBest, #toolRow #bNail { order: 0; flex: 1 1 30%; font-size: 12px; }
+#toolRow #tmRate { order: 1; } #toolRow #tmPL { order: 2; } #toolRow #tmNav { order: 3; } #toolRow #tmCh { order: 4; } #toolRow #tmExp { order: 5; } #toolRow #tmYuu { order: 6; } #toolRow #tmLast { order: 7; }
+#toolRow .tchip { white-space: pre-line; text-align: center; line-height: 1.2; padding: 1px 4px; font-size: 11px; min-height: 28px; flex: 1 1 45%; }
+#toolRow #tmRate, #toolRow #tmLast, #toolRow #tmYuu { flex-basis: 100%; }
+#pw { display: flex; flex-direction: column; align-items: center; gap: 1px; line-height: 1.2; margin-top: 5px; font-size: 12px; }
+#pw .pwS b { font-size: 17px; font-variant-numeric: tabular-nums; }
+#pw .pwD { font-size: 12px; font-weight: 900; padding: 1px 8px; border-radius: 999px; background: rgba(255,255,255,.7); border: 1px solid currentColor; white-space: nowrap; }
+#sideRow button { min-height: 38px; font-size: 13px; }
+#sideRow button.sel::before { content: "✓ "; }
+#hint { font-size: 10px; line-height: 1.3; margin-top: 2px; }
+#rateRow button { padding: 0 4px; white-space: nowrap; }
+#rateRow #bLend { flex: 1.5 1 0; font-size: 12px; }
+#rateRow .lb { flex: none; }
+#info .disp:nth-child(2) small { white-space: nowrap; font-size: 10px; }
+@media (max-width: 380px) { #rateRow .lb { font-size: 10px; } #info .disp:first-child b { font-size: 22px; } #info .disp:nth-child(2) b { font-size: 18px; } #btns button { font-size: 12px; padding: 2px 3px; } }
+#toast { left: 8px; transform: none; max-width: calc(100% - 150px); white-space: normal; line-height: 1.3; border-radius: 14px; padding: 4px 12px; font-size: 12.5px; }
+#lcdZoom { padding: 5px 10px; min-height: 28px; }
 </style>
 </head>
 <body>
@@ -225,7 +259,7 @@
           <div class="mi">保留<b id="sHold">0</b></div>
           <div class="mi">回転<b id="sSpin">0</b></div>
           <div class="mi">入賞<b id="sHit">0</b></div>
-          <div class="mi"><span id="dbgTap" style="white-space:nowrap;letter-spacing:-.5px">大当たり</span><b id="sWin">0</b></div>
+          <div class="mi"><span id="dbgTap">大当たり</span><b id="sWin">0</b></div>
           <div class="mi">打球<b id="sShot">0</b></div>
           <div class="mi">アウト<b id="sOut">0</b></div>
         </div>
@@ -237,7 +271,7 @@
           <button id="bAuto">連続発射 OFF</button>
           <button id="bSkip">演出スキップ</button>
           <button id="bQuit">カスタム</button>
-          <button id="bSet" aria-label="設定" style="flex:none;width:38px;padding:0">⚙</button>
+          <button id="bSet" aria-label="設定">⚙ 設定</button>
         </div>
         <div id="toolRow">
           <button id="bSpeed">🔒倍速</button>
@@ -262,7 +296,7 @@
         <div id="firstHint" style="display:none">押し続けて発射！</div><div id="dial"><div id="knob"><i></i></div></div>
         <div id="pw">強さ 72%</div>
         <div id="sideRow"><button id="bL">左打ち</button><button id="bR">右打ち</button></div>
-        <div id="hint">回して調節 / 押し続けて発射</div>
+        <div id="hint">回して強さを調節<br>押し続けて発射</div>
       </div>
     </div>
   </div>
@@ -555,7 +589,7 @@ BON_C.forEach(([nm, k, c, rgb, pale]) => {
   BALL_COL[k] = [nm, ['#ffffff', mixc(c, 0.7), c, dk(c, 0.3)]]; NAIL_COL[k] = [nm, ['#ffffff', mixc(c, 0.45), dk(c, 0.55)]];
   UI_THEME[k] = [nm, [pale, mixc(c, 0.55), c, dk(c, 0.35)]]; REACH_TINT[k] = [nm, rgb];
 });
-const SYM_STYLE = { normal: 'ふつう（上半身）', full: '全身', close: '顔のアップ', sticker: 'ポーズいろいろ（デフォルメ）', pose: 'ポーズいろいろ（イラスト）' };
+const SYM_STYLE = { normal: 'ふつう（上半身）', full: '全身', close: '顔のアップ', sticker: 'ポーズいろいろ（デフォルメ）' };
 function applyUiTheme() {
   let el = document.getElementById('uiTheme'); if (!el) { el = document.createElement('style'); el.id = 'uiTheme'; document.head.appendChild(el); }
   const t = UI_THEME[custom.ui] && UI_THEME[custom.ui][1];
@@ -563,6 +597,7 @@ function applyUiTheme() {
 }
 const saveCustom = () => { try { localStorage.setItem('bonutopia_custom', JSON.stringify(custom)); } catch (e) {} };
 setTimeout(() => { try { applyUiTheme(); } catch (e) {} }, 0);
+if (custom.sym === 'pose') custom.sym = 'normal';
 ['lcd', 'board'].forEach(k => { if (['lcd-sakura', 'lcd-star', 'board-pink', 'board-gold'].includes(custom[k])) custom[k] = 'none'; });
 const holdDesign = () => custom.hold === 'artp' ? 'art' : (custom.hold === 'dot' || custom.hold === 'art' || (custom.hold !== 'bon' && partOwned(custom.hold))) ? custom.hold : 'dot';
 const fxDesign = () => (custom.fx !== 'none' && custom.fx !== 'sakura' && partOwned(custom.fx)) ? custom.fx : 'none';   // さくら予告は「花びら前兆」とかぶるので廃止
@@ -880,9 +915,13 @@ const NIJI_POSES = [new Image(), NIJI_CHIBI, new Image(), new Image()]; NIJI_POS
 let nijiPose = 1;   // 0:にやり 1:笑顔 2:考え中 3:指差し
 let rainArtImg = NIJI_CHIBI;
 function drawBonFull(c, bi, cx, bottom, h, alpha, flip) {
-  let im = symImgs[bi];
-  if (bi === 6) { const pi = NIJI_POSES[nijiPose]; nijiPose = 1; if (pi.complete && pi.naturalWidth) im = pi; }
-  else if (custom.art !== 'old') { const a = artPick(bi, 's', artVar + bi + artSalt); if (a) im = a; }
+  let im = null, nw = false;
+  if (true) { im = stkFace(bi, artVar + bi + artSalt); if (im) { nw = true; h *= 0.62; } }   // 新しいスタンプ（文字なし）
+  if (!im) {
+    im = symImgs[bi];
+    if (bi === 6) { const pi = NIJI_POSES[nijiPose]; nijiPose = 1; if (pi.complete && pi.naturalWidth) im = pi; }
+    else if (true) { const a = artPick(bi, 's', artVar + bi + artSalt); if (a) im = a; }
+  }
   if (!im.complete || !im.naturalWidth) return;
   const w = h * im.naturalWidth / im.naturalHeight; c.save(); c.globalAlpha = alpha == null ? 1 : alpha;
   if (flip) { c.translate(cx, 0); c.scale(-1, 1); c.drawImage(im, -w / 2, bottom - h, w, h); }
@@ -890,6 +929,7 @@ function drawBonFull(c, bi, cx, bottom, h, alpha, flip) {
   c.restore();
 }
 function drawBonFace(c, bi, x, y, w, h) {
+  if (true && custom.sym !== 'pose') { const f = stkFace(bi, artVar + bi * 2 + 1); if (f) { const sc = Math.min(w / f.naturalWidth, h / f.naturalHeight), dw = f.naturalWidth * sc, dh = f.naturalHeight * sc; c.drawImage(f, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh); return; } }
   if (custom.sym === 'sticker' || custom.sym === 'pose') {
     const pose = custom.sym === 'pose', a = artPick(bi, pose ? 'p' : 's', artVar + bi * 2 + 1);
     if (a) {
@@ -934,6 +974,10 @@ function stkPick(k, win, seed) {
   const P = L.filter(im => im._m === m), pool = P.length ? P : L; return pool[((seed | 0) >> 2) % pool.length];
 }
 [0, 1, 2, 3, 4, 5, 6, 'g'].forEach(k => stkImgs('cut', k));   // 先に読み込んでおく
+[0, 1, 2, 3, 4, 5, 6].forEach(k => stkImgs('face', k));
+/* 演出で出てくる絵（新スタンプ）。face＝文字なしの上半身、full＝文字つきの全身スタンプ */
+function stkFace(bi, n) { const L = stkImgs('face', bi).filter(im => im.complete && im.naturalWidth); return L.length ? L[((n | 0) % L.length + L.length) % L.length] : null; }
+function stkFull(bi, n) { const L = stkImgs('cut', bi).filter(im => im.complete && im.naturalWidth && im._m !== 'c'), A = L.length ? L : stkImgs('cut', bi).filter(im => im.complete && im.naturalWidth); return A.length ? A[((n | 0) % A.length + A.length) % A.length] : null; }
 function drawStk(c, im, cx, bottom, h, alpha, rot) {
   if (!im) return; const w = h * im.naturalWidth / im.naturalHeight;
   c.save(); c.globalAlpha = alpha == null ? 1 : alpha; c.translate(cx, bottom - h / 2); c.rotate(rot || 0);
@@ -1021,7 +1065,7 @@ function drawYokoku(c, y, tr, dur, P) {
   else if (id === 'star-fx') { for (let i = 0; i < 16; i++) { const x = lx + ((i * 71) % lw), yy = ly + ((i * 37 + tr * 90) % lh); const a = 0.5 + 0.5 * Math.sin(tr * 8 + i); starPath(c, x, yy, 4 + (i % 3) * 2); c.fillStyle = `rgba(255,230,100,${a})`; c.fill(); } }
   else if (id === 'special-sym') { const bx = lx + 14 + 74, by = ly + 46, g = 0.5 + 0.5 * Math.sin(tr * 14); c.strokeStyle = `rgba(255,220,80,${g})`; c.lineWidth = 4; roundRect(c, bx - 3, by - 3, 70, 84, 10); c.stroke(); drawSym(c, Math.floor(tr * 14) % 2 ? 14 : 15, bx, by, 64, 78); }
   else if (id === 'rainbow-flash') { const g = c.createLinearGradient(lx, ly, lx + lw, ly + lh); RB.forEach((col, i) => g.addColorStop(i / 6, col)); c.save(); c.globalAlpha = calm ? 0.28 + Math.abs(Math.sin(tr * 1.5)) * 0.12 : Math.abs(Math.sin(tr * 7)) * 0.75; c.fillStyle = g; c.fillRect(lx, ly, lw, lh); c.restore(); }
-  else if (id === 'niji-appear') { const e = ease(p * 2); nijiPose = 0; drawBonFull(c, 6, lx + lw / 2, ly + lh + 6, 70 + e * 70, Math.min(1, e + 0.2), false); outText(c, 'にじボン登場！', lx + lw / 2, ly + 40, 20, '#fff', '#7a1fd0'); { const sk = stkPick(6, P.win, P.pat + 1); if (sk) drawStk(c, sk, lx + lw - 52, ly + lh - 6, 78 * Math.min(1, e + 0.15), 1, -0.06 + Math.sin(tr * 8) * 0.04); } }
+  else if (id === 'niji-appear') { const e = ease(p * 2); nijiPose = 0; drawBonFull(c, 6, lx + lw / 2, ly + lh + 6, 70 + e * 70, Math.min(1, e + 0.2), false); outText(c, 'にじボン登場！', lx + lw / 2, ly + 40, 20, '#fff', '#7a1fd0'); }
   else if (id === 'step-up') {   /* ステップアップ：★が1つずつ点灯。最後まで行くと金色に */
     const n = Math.min(3, Math.floor(p * 3.4) + 1), full = n >= 3 && p > 0.85;
     for (let i = 0; i < 3; i++) { const bx = lx + lw / 2 - 66 + i * 66, by = ly + 60, on = i < n; c.save(); c.translate(bx, by);
@@ -1222,7 +1266,7 @@ function drawSpinScreen(c) {
   let theme = P ? P.bg : 0; if (P) P.yokoku.forEach(y => { if (y.id === 'bg-change' && t >= y.at && spin) theme = y.theme; });
   const g = c.createLinearGradient(0, ly, 0, ly + lh); { const tc = skinCol('lcd', THEMES[theme]); g.addColorStop(0, tc[0]); g.addColorStop(1, tc[1]); } c.fillStyle = g; c.fillRect(lx, ly, lw, lh);
   const reach = spin && P.reach && lcd.stopped[0] && lcd.stopped[2] && !lcd.stopped[1];
-  if (!spin && lcd.phase === 'idle' && custom.art !== 'old') { const mg = artGroup('mata'); if (mg) { const gw = 132, gh = gw * mg.naturalHeight / mg.naturalWidth; c.globalAlpha = 0.95; c.drawImage(mg, lx + (lw - gw) / 2, ly + lh - 26 - gh, gw, gh); c.globalAlpha = 1; } }
+  if (!spin && lcd.phase === 'idle' && true) { const mg = artGroup('mata'); if (mg) { const gw = 132, gh = gw * mg.naturalHeight / mg.naturalWidth; c.globalAlpha = 0.95; c.drawImage(mg, lx + (lw - gw) / 2, ly + lh - 26 - gh, gw, gh); c.globalAlpha = 1; } }
   // リール
   for (let i = 0; i < 3; i++) {
     const bx = lx + 14 + i * 74, by = ly + 46, spinning = spin && !lcd.stopped[i];
@@ -1294,7 +1338,7 @@ function drawBonusScreen(c) {
     drawCharArt(c, 'chibi', 6, 0, 0, 104, 1, Math.floor(t * 2) % 2 === 1);
     c.restore();
   }
-  const og = custom.art !== 'old' && ph === 'finish' ? artGroup('omede') : null;
+  const og = true && ph === 'finish' ? artGroup('omede') : null;
   if (og) { const gw = 158, gh = gw * og.naturalHeight / og.naturalWidth; c.drawImage(og, mx - gw / 2, ly + lh + 2 - gh, gw, gh); }
   if (!og && (ch !== 6 || ph === 'finish')) {
     if (kime) drawCharArt(c, 'tall', ch, ph === 'finish' ? lx + 70 : (bonus.round === 5 ? lx + lw - 66 : lx + 66), ly + lh + 4, ph === 'finish' ? 175 : 165, 1, bonus.round === 5);
@@ -1336,6 +1380,7 @@ const WALL_SRC = {0: 'data:image/webp;base64,UklGRka9AABXRUJQVlA4WAoAAAAQAAAAfwE
 const wallCache = {};
 function wallImg(bi) { if (!WALL_SRC[bi]) return null; if (!wallCache[bi]) { const im = new Image(); im.src = WALL_SRC[bi]; im.__wall = true; wallCache[bi] = im; } const im = wallCache[bi]; return im.complete && im.naturalWidth ? im : null; }
 function oshiImg(bi, kind, n) {
+  if (true && !(kind === 'p' && WALL_SRC[bi])) { const f = kind === 'p' ? stkFull(bi, n) : stkFace(bi, n); if (f) return f; }   // 推しボンの飾りも新スタンプ
   if (kind === 'p' && WALL_SRC[bi]) return wallImg(bi);
   if (bi === 6) { const k = ((n % 3) + 3) % 3; const im = kind === 'p' ? NIJI_POSES[k] : NIJI_CHIBI; return im && im.complete && im.naturalWidth ? im : null; }
   return artRaw(bi, kind, n) || (kind === 's' ? symImgs[bi] : null);
@@ -1993,12 +2038,12 @@ function updTools() {
   if (!playing) return;
   const tr = $('tmRate'), tp = $('tmPL'), want = (el, on, tx) => { if (!el) return; const d = on ? '' : 'none'; if (el.style.display !== d) el.style.display = d; if (on && el.textContent !== tx) el.textContent = tx; };
   { const sh = state.shot | 0, sp = state.spins | 0, rate = sh >= 25 ? sp / (sh / 250) : null, bi = borderInfo();
-    want(tr, hasTool('meter'), rate === null ? '回転率 ―' : `回転率 ${rate.toFixed(1)} (${rate >= bi.border ? '+' : ''}${(rate - bi.border).toFixed(1)})`); }
-  { if (sess0 === null) sess0 = totalBalls(); const d = totalBalls() - sess0; want(tp, hasTool('ledger'), `収支 ${d >= 0 ? '+' : ''}${d}玉`); if (tp) tp.style.color = d >= 0 ? '#1f7a3a' : '#b03030'; }
+    want(tr, hasTool('meter'), rate === null ? '回転率 ―' : `回転率 ${rate.toFixed(1)}（250玉あたり）\nボーダー比 ${rate >= bi.border ? '＋' : '−'}${Math.abs(rate - bi.border).toFixed(1)}`); }
+  { if (sess0 === null) sess0 = totalBalls(); const d = totalBalls() - sess0; want(tp, hasTool('ledger'), (d > 0 ? `収支 ＋${d}玉 ↑勝ち` : d < 0 ? `収支 −${Math.abs(d)}玉 ↓負け` : '収支 ±0玉')); if (tp) tp.style.color = d >= 0 ? '#1f7a3a' : '#b03030'; }
   want($('tmCh'), hasTool('chain'), `連チャン ${G.chain | 0}（最高 ${G.rec.bestChain | 0}）`);
   want($('tmYuu'), hasTool('yuu'), MODE.k === 'normal' ? `遊タイムまで あと${Math.max(0, YUU_SPINS - (G.yuu | 0))}回転` : '遊タイム対象外（確変・時短・大当たり中）');
   want($('tmExp'), hasTool('exp'), (lcd.phase === 'spin' && lcd.plan) ? `期待度 ${TIER[lcd.plan.tier | 0] || '通常'}` : '期待度 ―');
-  { const hh = Array.isArray(G.hist) && G.hist.length ? G.hist[G.hist.length - 1] : null; want($('tmLast'), hasTool('last'), hh ? `前回 ${hh.sp}回転で当たり・${hh.g | 0}玉` : '前回の大当たり ―'); }
+  { const hh = Array.isArray(G.hist) && G.hist.length ? G.hist[G.hist.length - 1] : null; want($('tmLast'), hasTool('last'), hh ? `前回の当たり ${hh.sp}回転・${hh.g | 0}玉` : '前回の当たり ―'); }
   want($('tmNav'), hasTool('nav'), navPct === null ? '入賞率 計算中' : `入賞率 約${navPct}％`);
   { const bn = $('bNail'); if (bn) { const d = hasTool('nail') ? '' : 'none'; if (bn.style.display !== d) bn.style.display = d; } }
   if (hasTool('autoR')) { const need = needSide(); if (need !== lastNeed) { lastNeed = need; if (need === 'R') { sideLock = 'R'; setSide('R'); toast('右打ちに自動で切りかえたよ'); } else { sideLock = null; if (sideOf() !== 'L') setSide('L'); updateDial(); toast('左打ちにもどしたよ'); } } }
@@ -2678,10 +2723,9 @@ function updateDial() {
   $('knob').style.transform = `rotate(${angleDeg}deg)`;
   if (Math.abs(angleDeg - lastClickAng) >= 9) { lastClickAng = angleDeg; try { sfxHandle(); } catch (e) {} }   /* ハンドルを回すと「カチカチ」 */
   const sd = sideOf();
-  $('pw').textContent = `強さ ${Math.round(powerOf() * 100)}% ・ ${sd === 'L' ? '左打ち' : sd === 'R' ? '右打ち' : '中間'}`;
+  $('pw').innerHTML = `<span class="pwS">強さ <b>${Math.round(powerOf() * 100)}%</b></span><span class="pwD">${sd === 'L' ? '左打ち' : sd === 'R' ? '右打ち' : '中間'}${sideLock ? '・固定中' : ''}</span>`;
   $('pw').className = sd === 'L' ? 'lt' : sd === 'R' ? 'rt' : '';
   $('bL').classList.toggle('sel', sideLock === 'L'); $('bR').classList.toggle('sel', sideLock === 'R');
-  if (sideLock) $('pw').textContent += '（固定中）';
 }
 
 const dial = $('dial');
@@ -3603,7 +3647,9 @@ function makeShareCanvas(forceBi) {
   { // 推しボンがセリフを言う
     const bi = (typeof forceBi === 'number') ? forceBi : oshiBon(), n = G.rec.bestChain || 0, col = bi === 6 ? '#9b6bff' : BON_C[bi][2];
     let im = (bi === 5 || bi === 6) ? (charSymImgs(bi) || [])[0] : (artRaw(bi, 's', (G.life.wins || 0) % 4) || symImgs[bi]);   // てれ・にじは新しい1枚絵
-    if (im && im.complete && im.naturalWidth) { const h = 340, w = Math.min(430, h * im.naturalWidth / im.naturalHeight), hh = w * im.naturalHeight / im.naturalWidth; c.drawImage(im, 940 - w / 2, 600 - hh, w, hh); }
+    { const L = stkImgs('cut', bi).filter(x => x.complete && x.naturalWidth), want = n >= 3 ? 'h' : 'n', P = L.filter(x => x._m === want), pool = P.length ? P : L;   // 新しいスタンプ（連チャンが多いほど喜んだ絵）
+      if (pool.length) im = pool[(G.life.wins || 0) % pool.length]; }
+    if (im && im.complete && im.naturalWidth) { const h = 330, w = Math.min(420, h * im.naturalWidth / im.naturalHeight), hh = w * im.naturalHeight / im.naturalWidth; c.drawImage(im, 940 - w / 2, 574 - hh, w, hh); }
     const line = oshiLine(bi, n), bx = 720, by = 60, bw = 450, bh = 170;
     c.save(); c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 14; c.fillStyle = '#fff'; c.strokeStyle = col; c.lineWidth = 6;
     roundRect(c, bx, by, bw, bh, 28); c.fill(); c.shadowBlur = 0; c.stroke();
@@ -4347,7 +4393,11 @@ function drawCharArt(c, kind, i, cx, bottom, h, alpha, flip) {
     const L = charSymImgs(i), a = L && L[0];
     if (a && a.complete && a.naturalWidth) { const w = h * a.naturalWidth / a.naturalHeight; c.save(); c.globalAlpha = alpha; c.translate(cx, bottom); if (flip) c.scale(-1, 1); c.drawImage(a, -w / 2, -h, w, h); c.restore(); return true; }
   }
-  if (kind === 'tall' && custom.art !== 'old' && !MEDIA.urls['img:tall:' + i]) {   // 全身イラスト：ポーズを回す
+  if (kind === 'tall' && true && !MEDIA.urls['img:tall:' + i]) {   // 大当たり中の大きな絵：新しいスタンプ（喜んでる絵）
+    const a = stkFull(i, artVar + i + artSalt);
+    if (a) { const w = h * a.naturalWidth / a.naturalHeight; c.save(); c.globalAlpha = alpha; c.translate(cx, bottom); if (flip) c.scale(-1, 1); c.drawImage(a, -w / 2, -h, w, h); c.restore(); return true; }
+  }
+  if (kind === 'tall' && true && !MEDIA.urls['img:tall:' + i]) {   // 全身イラスト：ポーズを回す
     const a = artPick(i, 'p', artVar + i + artSalt);
     if (a) { const w = h * a.naturalWidth / a.naturalHeight; c.save(); c.globalAlpha = alpha; c.translate(cx, bottom); if (flip) c.scale(-1, 1); c.drawImage(a, -w / 2, -h, w, h); c.restore(); return true; }
   }
@@ -4423,7 +4473,6 @@ function openCustom(tab) {
     grp('盤面の動く飾り（ボンのシャボン玉）', 'deco', custom.deco, { on: 'あり', off: 'なし' });
     grp('図柄（ボン）の見せ方（見た目だけ）', 'sym', custom.sym, SYM_STYLE);
     grp('推しボンの飾り（台の横と液晶の隅に立ち絵。予告でポーズが変わる）', 'oshiDeco', custom.oshiDeco, { on: 'あり', off: 'なし' });
-    grp('演出（予告・リーチ・大当たり）のイラスト', 'art', custom.art, { new: 'ポーズいろいろ', old: 'いつもの1枚' });
     const lk = (ttl, attr, items) => { h += `<div class="bgmh">${ttl}</div><div class="bgmsel" style="grid-template-columns:repeat(2,1fr)">` + items.map(([v, n, key]) => { const lock = key && !partOwned(key); return `<button ${lock ? 'disabled' : `data-lk="${attr}:${v}"`} class="${custom[attr] === v && !lock ? 'on' : ''}" style="${lock ? 'opacity:.45;' : ''}">${n}<small>${lock ? '🔒 大当たりで入手' : ''}</small></button>`; }).join('') + '</div>'; };
     lk('玉の飾り（見た目だけ）', 'bfx', [['none', 'なし'], ['halo', 'ひかり玉', 'halo'], ['spark', 'キラキラ玉', 'spark'], ['heart', 'ハート玉', 'heart'], ['rainbow', 'にじ玉', 'rainbow'], ['snow', '雪の玉', 'snow'], ['flame', 'ほのお玉', 'flame'], ['bstar', '星くず玉', 'bstar'], ['bleaf', 'はっぱ玉', 'bleaf']]);
     lk('盤面のもよう（見た目だけ）', 'bg', [['none', 'なし'], ['dots', '水玉', 'dots'], ['stars', '星空', 'stars'], ['wave', 'なみ', 'wave'], ['check', 'チェック', 'check'], ['rainbow', 'にじ', 'rainbow'], ['hex', 'ハニカム', 'hex'], ['petal', '花もよう', 'petal'], ['diamond', 'ダイヤ', 'diamond']]);
