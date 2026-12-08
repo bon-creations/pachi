@@ -4346,7 +4346,7 @@ function bgmUnlock() {
     if (a === bgmAudio.el || !a.paused || a._ul || bgmWA || (bgmAudio.el && !bgmAudio.el.paused)) return;   // 解錠は1曲につき1回だけ。曲が流れている間は他の要素にさわらない（タップのたびに音が途切れる・急に鳴るのを防ぐ）
     try { a._ul = 1; a.muted = true; const v0 = a.volume; a.volume = 0; const p = a.play(); if (p && p.then) p.then(() => { if (a !== bgmAudio.el) { a.pause(); try { a.currentTime = 0; } catch (e) {} a.muted = false; a.volume = v0; } }).catch(() => { a._ul = 0; a.muted = false; a.volume = v0; }); } catch (e) { a._ul = 0; }
   });
-  if (bgmBlocked && bgmAudio.el && bgmAudio.el.paused) { bgmBlocked = false; try { bgmAudio.el.play().catch(() => {}); } catch (e) {} }
+  if (bgmBlocked && bgmAudio.el && bgmAudio.el.paused && !bgmWA) { bgmBlocked = false; try { bgmAudio.el.play().catch(() => {}); } catch (e) {} }
 }
 ['pointerdown', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, bgmUnlock, { passive: true }));
 const bgmKeyOf = name => name.indexOf('spin') === 0 ? 'bgm:' + name : (name.indexOf('theme:') === 0 ? 'bgm:' + name.slice(6) : null);
@@ -4393,6 +4393,7 @@ function spinBgmRate(fast) {
 }
 function bgmPlay(name) {
   if (bgm.name === name) return; bgmStop(); bgm.name = name;
+  try { Object.keys(bgmEls).forEach(n => { const e = bgmEls[n]; if (e && n !== name && !e.paused) e.pause(); }); } catch (e) {}
   const url = bgmCustomUrl(name);
   if (url) {
     try {
@@ -4411,6 +4412,17 @@ function bgmPlay(name) {
   }
   bgmProc(name);
 }
+/* 二重再生の見張り：曲が同時に2つ以上鳴っていたら、今の曲だけ残して止める */
+function bgmGuard() {
+  try {
+    const cur = bgmAudio.el;
+    Object.keys(bgmEls).forEach(n => { const e = bgmEls[n]; if (e && !e.paused && e !== cur) { try { e.pause(); } catch (x) {} } });
+    if (bgmWA) { if (cur && !cur.paused) { try { cur.pause(); } catch (x) {} } if (bgm.timer) { clearInterval(bgm.timer); bgm.timer = null; } }
+    else if (cur && !cur.paused && bgm.timer) { clearInterval(bgm.timer); bgm.timer = null; }
+    if (!bgm.name) { Object.keys(bgmEls).forEach(n => { const e = bgmEls[n]; if (e && !e.paused && !e.muted) { try { e.pause(); } catch (x) {} } }); }
+  } catch (e) {}
+}
+setInterval(bgmGuard, 700);
 function bgmProc(name) {   // 内蔵の曲（プログラムで鳴らす）。曲ファイルが見つからないときの代わりにもなる
   if (bgm.timer) return;
   const key = name.indexOf('theme:') === 0 ? 't' + name.slice(6) : (name.indexOf('spin') === 0 ? 'spin' : name);
