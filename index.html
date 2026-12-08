@@ -198,6 +198,24 @@
 @media (max-width: 380px) { #rateRow .lb { font-size: 10px; } #info .disp:first-child b { font-size: 22px; } #info .disp:nth-child(2) b { font-size: 18px; } #btns button { font-size: 12px; padding: 2px 3px; } }
 #toast { left: 8px; transform: none; max-width: calc(100% - 150px); white-space: normal; line-height: 1.3; border-radius: 14px; padding: 4px 12px; font-size: 12.5px; }
 #lcdZoom { padding: 5px 10px; min-height: 28px; }
+
+@media (max-width: 700px) { #panel { max-height: 40vh; overflow-y: auto; -webkit-overflow-scrolling: touch; } #boardWrap { min-height: 46vh; } }
+
+@media (max-width: 700px) {
+  #boardWrap > #handleBox { position: absolute; right: 4px; bottom: 4px; z-index: 6; width: 128px; margin: 0; padding: 4px; background: rgba(255,250,235,.82); border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.5); display: flex; flex-direction: column; align-items: center; }
+  #boardWrap > #handleBox #dial { width: 92px; height: 92px; }
+  #boardWrap > #handleBox #pw { font-size: 11px; margin-top: 2px; }
+  #boardWrap > #handleBox #sideRow button { min-height: 30px; font-size: 12px; }
+  #boardWrap > #handleBox .hint, #boardWrap > #handleBox > div:last-child:not(#sideRow):not(#pw) { font-size: 9px; }
+  #panel { max-height: 30vh; } #boardWrap { min-height: 56vh; }
+}
+
+#pfold { display: none; }
+@media (max-width: 700px) {
+  #pfold { display: block; width: 100%; min-height: 34px; margin: 4px 0 0; font-size: 13px; font-weight: 800; }
+  #panel.pclosed #mini, #panel.pclosed #btns, #panel.pclosed #toolRow, #panel.pclosed #tray { display: none !important; }
+  #panel { max-height: none; overflow: visible; } #boardWrap { min-height: 0; }
+}
 </style>
 </head>
 <body>
@@ -2653,8 +2671,10 @@ function roundRect(c, x, y, w, h, r) {
   c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
 }
 
+try { if (window.matchMedia('(max-width: 700px)').matches) document.getElementById('boardWrap').appendChild(document.getElementById('handleBox')); } catch (e) {}
+try { if (window.matchMedia('(max-width: 700px)').matches) { const pn = document.getElementById('panel'), bt = document.createElement('button'); bt.id = 'pfold'; bt.type = 'button'; pn.classList.add('pclosed'); const sy = () => { bt.textContent = pn.classList.contains('pclosed') ? '▼ 成績・メニューを開く' : '▲ とじる'; }; bt.addEventListener('click', () => { pn.classList.toggle('pclosed'); sy(); setTimeout(resize, 50); }); sy(); const mi = document.getElementById('mini'); mi.parentNode.insertBefore(bt, mi); } } catch (e) {}
 const LCD_ZOOM = 1.45; let lcdZoom = false;
-try { lcdZoom = localStorage.getItem('bonutopia_lcdzoom') === '1'; } catch (e) {}
+try { const v = localStorage.getItem('bonutopia_lcdzoom'); lcdZoom = v == null ? true : v === '1'; } catch (e) {}
 function resize() {
   const wrap = document.getElementById('boardWrap');
   const aw = wrap.clientWidth, ah = wrap.clientHeight;
@@ -2666,8 +2686,8 @@ function resize() {
   renderStatic();
   const ox = cv.offsetLeft, oy = cv.offsetTop;
   const place = (el, x, y, w, h) => { el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.width = w + 'px'; el.style.height = h + 'px'; el.width = Math.round(w * dpr); el.height = Math.round(h * dpr); };
-  const z = lcdZoom ? LCD_ZOOM : 1, zw = LCDP.w * css * z, zh = LCDP.h * css * z;   // 液晶の表示だけを大きくする（玉の当たり判定は変えない）
-  const zx = Math.min(Math.max(ox + (LCDP.x + LCDP.w / 2) * css - zw / 2, ox + 2), ox + W * css - zw - 2);
+  const z = lcdZoom ? Math.max(LCD_ZOOM, Math.min(2.8, (aw - 12) / (LCDP.w * css), 0.47 * ah / (LCDP.h * css))) : 1, zw = LCDP.w * css * z, zh = LCDP.h * css * z;   // 液晶の表示だけを大きくする（玉の当たり判定は変えない）
+  const zx = zw > W * css - 4 ? (aw - zw) / 2 : Math.min(Math.max(ox + (LCDP.x + LCDP.w / 2) * css - zw / 2, ox + 2), ox + W * css - zw - 2);
   place(lcdCv, zx, oy + LCDP.y * css, zw, zh);
   place(fxCv, ox, oy, W * css, H * css);
 }
