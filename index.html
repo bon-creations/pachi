@@ -4257,6 +4257,12 @@ BGM_DEFAULT_URL.spin3 = 'spin3.mp3';   // 通常変動曲 もう1曲（UTOPIA SP
 BGM_DEFAULT_URL.star = 'star.m4a';   // 大当たり曲「UTOPIA SPIN☆☆☆」
 BGM_DEFAULT_URL.oko = 'oko.mp3';   // おこボンのキャラソン「アタシはアタシ」（大当たりテーマに選べる。ひょえの「ちいさな迷子」と同じ扱い）
 BGM_DEFAULT_URL.hyoe = 'hyoe.mp3';   // ひょえボンのキャラソン「ちいさな迷子」（大当たりテーマに選べる。推しボンをひょえにしているときは必ずこれ）
+BGM_DEFAULT_URL.niko = 'niko.mp3';   // にこボンのキャラソン「きらきら ハーモニー」
+BGM_DEFAULT_URL.hyoe2 = 'hyoe2.mp3';   // ひょえボンのキャラソン「ボンはひょえボン」
+BGM_DEFAULT_URL.nemu = 'nemu.mp3';   // ねむボンのキャラソン「ゆめの なかで あおう」
+BGM_DEFAULT_URL.tere = 'tere.mp3';   // てれボンのキャラソン「ことばのページ」
+BGM_DEFAULT_URL.mogu = 'mogu.mp3';   // もぐボンのキャラソン「おかわり いいよ！」
+BGM_DEFAULT_URL.niji = 'niji.mp3';   // にじボンのキャラソン「刻め 年代記」
 BGM_DEFAULT_URL.bon = 'theme_bon.mp3';   // ボン全体のテーマ曲（共通の大当たりテーマ）
 BGM_DEFAULT_URL.themes = ['theme_oko.m4a', 'theme_niko.m4a', 'theme_hyoe.m4a', 'theme_mogu.m4a', 'theme_nemu.m4a', 'theme_tere.m4a', 'theme_niji.mp3'];   // 各ボンのテーマ曲（おこ・にこ・ひょえ・もぐ・ねむ・てれ・にじ）
 BGM_DEFAULT_URL.world = 'bontify.mp3';   // Bontifyを開いている間の曲
@@ -4340,7 +4346,7 @@ function bgmWAStart(name, url, rate) {
 const bgmEls = {}; let bgmBlocked = false;
 /* 最初のタップで曲の要素を“解錠”しておく（スマホでは、タップなしで作った音は鳴らないことがある）。ブロックされていた曲は次のタップで鳴らし直す */
 function bgmUnlock() {
-  ['spin2', 'spin3', 'fever', 'prism', 'winPrism', 'winStar', 'winBon', 'winHyoe', 'winOko'].concat(typeof bgmCfg.sel === 'number' && bgmCfg.sel >= 0 && bgmCfg.sel <= 6 ? ['theme:' + bgmCfg.sel] : []).forEach(n => {
+  ['spin2', 'spin3', 'fever', 'prism', 'winPrism', 'winStar', 'winBon', 'winHyoe', 'winOko', 'winNiko', 'winHyoe2', 'winNemu', 'winTere', 'winMogu', 'winNiji'].concat(typeof bgmCfg.sel === 'number' && bgmCfg.sel >= 0 && bgmCfg.sel <= 6 ? ['theme:' + bgmCfg.sel] : []).forEach(n => {
     const u = bgmCustomUrl(n); if (!u) return;
     let a = bgmEls[n]; if (!a || a.dataset.u !== u) { a = new Audio(u); a.dataset.u = u; a.preload = 'auto'; a.loop = true; bgmEls[n] = a; }
     if (a === bgmAudio.el || !a.paused || a._ul || bgmWA || (bgmAudio.el && !bgmAudio.el.paused)) return;   // 解錠は1曲につき1回だけ。曲が流れている間は他の要素にさわらない（タップのたびに音が途切れる・急に鳴るのを防ぐ）
@@ -4358,6 +4364,12 @@ function bgmCustomUrl(name) {
   if (name === 'winStar') return BGM_DEFAULT_URL.star || '';
   if (name === 'winHyoe') return BGM_DEFAULT_URL.hyoe || '';
   if (name === 'winOko') return BGM_DEFAULT_URL.oko || '';
+  if (name === 'winNemu') return BGM_DEFAULT_URL.nemu || '';
+  if (name === 'winTere') return BGM_DEFAULT_URL.tere || '';
+  if (name === 'winMogu') return BGM_DEFAULT_URL.mogu || '';
+  if (name === 'winNiji') return BGM_DEFAULT_URL.niji || '';
+  if (name === 'winNiko') return BGM_DEFAULT_URL.niko || '';
+  if (name === 'winHyoe2') return BGM_DEFAULT_URL.hyoe2 || '';
   const k = bgmKeyOf(name); if (!k) return '';
   if (MEDIA.urls[k]) return MEDIA.urls[k];
   return name.indexOf('spin') === 0 ? (BGM_DEFAULT_URL[name] || '') : (BGM_DEFAULT_URL.themes[+name.slice(6)] || '');
@@ -4444,9 +4456,9 @@ function bonusTheme() {
   if (typeof s === 'number' && s >= 7 && s <= 13) return s - 7;
   return (typeof s === 'number' ? s : 0) % 7;
 }
-const WIN_BGM = { bon: 'winBon', prism: 'winPrism', fever: 'fever', star: 'winStar', hyoe: 'winHyoe', oko: 'winOko' };
+const WIN_BGM = { bon: 'winBon', prism: 'winPrism', fever: 'fever', star: 'winStar', hyoe: 'winHyoe', oko: 'winOko', niko: 'winNiko', niji: 'winNiji', nemu: 'winNemu', tere: 'winTere', mogu: 'winMogu', hyoe2: 'winHyoe2' };
 let winPick = null;   // ランダム設定：この大当たりで選ばれた曲のキー（大当たり中は同じ曲を流し続ける）
-const WIN_RAND = ['bon', 'star', 'fever', 'hyoe', 'oko'];
+const WIN_RAND = ['bon', 'star', 'fever', 'hyoe', 'oko', 'niko', 'hyoe2', 'nemu', 'tere', 'mogu', 'niji'];
 const THEME_FAST = 1.25;
 const WIN_RATE = 1.12;   // 大当たり用に PRISM SPIN／UTOPIA SPIN!!! を高く速くする倍率（約+2半音）
 const themeName = () => {   // 大当たりテーマ：推しボンを選んでいればその子の曲／おまかせなら当たった図柄のボンの曲／ボン以外の図柄なら共通のテーマ
@@ -4513,7 +4525,7 @@ function shrinkImage(file, cb) {
 }
 function bgmBody() {
   let h = '<div class="bgmh">大当たりのテーマ曲（押すと試聴できるよ）</div><div class="bgmsel">';
-  [['bon', 'ボンのテーマ', 'ボン全体のテーマ曲（共通の大当たりテーマ）'], ['star', 'UTOPIA SPIN☆☆☆', '大当たりの新テーマ'], ['fever', 'BONBON FEVER!!', '共通の大当たりテーマ'], ['hyoe', 'ちいさな迷子', 'ひょえボンのキャラソン'], ['oko', 'アタシはアタシ', 'おこボンのキャラソン'], ['random', 'ランダム', '大当たりのたびに、5曲からランダムで流れる']].forEach(([k, n, sm]) => { h += `<button data-win="${k}" class="${bgmCfg.win === k ? 'on' : ''}">${n}<small>${sm}</small></button>`; });
+  [['bon', 'ボンのテーマ', 'ボン全体のテーマ曲（共通の大当たりテーマ）'], ['star', 'UTOPIA SPIN☆☆☆', '大当たりの新テーマ'], ['fever', 'BONBON FEVER!!', '共通の大当たりテーマ'], ['hyoe', 'ちいさな迷子', 'ひょえボンのキャラソン'], ['oko', 'アタシはアタシ', 'おこボンのキャラソン'], ['niko', 'きらきら ハーモニー', 'にこボンのキャラソン'], ['hyoe2', 'ボンはひょえボン', 'ひょえボンのキャラソン（2曲目）'], ['nemu', 'ゆめの なかで あおう', 'ねむボンのキャラソン'], ['tere', 'ことばのページ', 'てれボンのキャラソン'], ['mogu', 'おかわり いいよ！', 'もぐボンのキャラソン'], ['niji', '刻め 年代記', 'にじボンのキャラソン'], ['random', 'ランダム', '大当たりのたびに、11曲からランダムで流れる']].forEach(([k, n, sm]) => { h += `<button data-win="${k}" class="${bgmCfg.win === k ? 'on' : ''}">${n}<small>${sm}</small></button>`; });
   h += '</div><div class="bgmh">通常変動曲</div><div style="font-size:12px;color:#6b4a1a">ルーレットが回っている間は「UTOPIA SPIN!!!」か「UTOPIA TONIGHT」が流れるよ（期待度が高いほど「SPIN!!!」）。</div>';
   h += `<div class="bgmsel" style="grid-template-columns:repeat(3,1fr);margin-top:6px">${[['link', '期待度で変わる', ''], ['two', 'SPIN!!!', 'だけ'], ['one', 'TONIGHT', 'だけ']].map(([k, n, sm]) => `<button data-spin="${k}" class="${bgmCfg.spin === k ? 'on' : ''}">${n}${sm ? '<small>' + sm + '</small>' : ''}</button>`).join('')}</div>`;
   return h;
@@ -4613,7 +4625,7 @@ function openCustom(tab) {
   const st = document.createElement('style');
   st.textContent = `.bgmh{font-size:12px;font-weight:800;margin:12px 0 6px;color:#6b4a1a}
   .bgmsel{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
-  .bgmsel button[data-win="hyoe"],.bgmsel button[data-win="oko"],.bgmsel button[data-win="random"]{grid-column:1/-1}
+  .bgmsel button[data-win="hyoe"],.bgmsel button[data-win="oko"],.bgmsel button[data-win="niko"],.bgmsel button[data-win="niji"],.bgmsel button[data-win="nemu"],.bgmsel button[data-win="tere"],.bgmsel button[data-win="mogu"],.bgmsel button[data-win="hyoe2"],.bgmsel button[data-win="random"]{grid-column:1/-1}
   .bgmsel button{min-height:38px;font-size:13px;border-radius:10px;border:2px solid #d9c9a3;background:#fff;color:#3a2a10;font-weight:800}
   .bgmsel button small{display:block;font-size:10px;font-weight:600}
   .bgmsel button.on{background:#ffd86b;border-color:#e8a200}
