@@ -4258,6 +4258,7 @@ BGM_DEFAULT_URL.star = 'star.m4a';   // 大当たり曲「UTOPIA SPIN☆☆☆�
 BGM_DEFAULT_URL.oko = 'oko.mp3';   // おこボンのキャラソン「アタシはアタシ」（大当たりテーマに選べる。ひょえの「ちいさな迷子」と同じ扱い）
 BGM_DEFAULT_URL.hyoe = 'hyoe.mp3';   // ひょえボンのキャラソン「ちいさな迷子」（大当たりテーマに選べる。推しボンをひょえにしているときは必ずこれ）
 BGM_DEFAULT_URL.niko = 'niko.mp3';   // にこボンのキャラソン「きらきら ハーモニー」
+BGM_DEFAULT_URL.secret = 'secret.mp3';   // シークレット曲「ふらりと入ってください」：10連チャン目の大当たりだけ流れる
 BGM_DEFAULT_URL.hyoe2 = 'hyoe2.mp3';   // ひょえボンのキャラソン「ボンはひょえボン」
 BGM_DEFAULT_URL.nemu = 'nemu.mp3';   // ねむボンのキャラソン「ゆめの なかで あおう」
 BGM_DEFAULT_URL.tere = 'tere.mp3';   // てれボンのキャラソン「ことばのページ」
@@ -4346,7 +4347,7 @@ function bgmWAStart(name, url, rate) {
 const bgmEls = {}; let bgmBlocked = false;
 /* 最初のタップで曲の要素を“解錠”しておく（スマホでは、タップなしで作った音は鳴らないことがある）。ブロックされていた曲は次のタップで鳴らし直す */
 function bgmUnlock() {
-  ['spin2', 'spin3', 'fever', 'prism', 'winPrism', 'winStar', 'winBon', 'winHyoe', 'winOko', 'winNiko', 'winHyoe2', 'winNemu', 'winTere', 'winMogu', 'winNiji'].concat(typeof bgmCfg.sel === 'number' && bgmCfg.sel >= 0 && bgmCfg.sel <= 6 ? ['theme:' + bgmCfg.sel] : []).forEach(n => {
+  ['spin2', 'spin3', 'fever', 'prism', 'winPrism', 'winStar', 'winBon', 'winHyoe', 'winOko', 'winNiko', 'winHyoe2', 'winNemu', 'winTere', 'winMogu', 'winNiji', 'winSecret'].concat(typeof bgmCfg.sel === 'number' && bgmCfg.sel >= 0 && bgmCfg.sel <= 6 ? ['theme:' + bgmCfg.sel] : []).forEach(n => {
     const u = bgmCustomUrl(n); if (!u) return;
     let a = bgmEls[n]; if (!a || a.dataset.u !== u) { a = new Audio(u); a.dataset.u = u; a.preload = 'auto'; a.loop = true; bgmEls[n] = a; }
     if (a === bgmAudio.el || !a.paused || a._ul || bgmWA || (bgmAudio.el && !bgmAudio.el.paused)) return;   // 解錠は1曲につき1回だけ。曲が流れている間は他の要素にさわらない（タップのたびに音が途切れる・急に鳴るのを防ぐ）
@@ -4369,6 +4370,7 @@ function bgmCustomUrl(name) {
   if (name === 'winMogu') return BGM_DEFAULT_URL.mogu || '';
   if (name === 'winNiji') return BGM_DEFAULT_URL.niji || '';
   if (name === 'winNiko') return BGM_DEFAULT_URL.niko || '';
+  if (name === 'winSecret') return BGM_DEFAULT_URL.secret || '';
   if (name === 'winHyoe2') return BGM_DEFAULT_URL.hyoe2 || '';
   const k = bgmKeyOf(name); if (!k) return '';
   if (MEDIA.urls[k]) return MEDIA.urls[k];
@@ -4461,7 +4463,9 @@ let winPick = null;   // ランダム設定：この大当たりで選ばれた�
 const WIN_RAND = ['bon', 'star', 'fever', 'hyoe', 'oko', 'niko', 'hyoe2', 'nemu', 'tere', 'mogu', 'niji'];
 const THEME_FAST = 1.25;
 const WIN_RATE = 1.12;   // 大当たり用に PRISM SPIN／UTOPIA SPIN!!! を高く速くする倍率（約+2半音）
-const themeName = () => {   // 大当たりテーマ：推しボンを選んでいればその子の曲／おまかせなら当たった図柄のボンの曲／ボン以外の図柄なら共通のテーマ
+const themeName = () => {
+  if ((G.chain | 0) === 10) return 'winSecret';   // シークレット：10連チャン目の大当たり
+  // 大当たりテーマ：推しボンを選んでいればその子の曲／おまかせなら当たった図柄のボンの曲／ボン以外の図柄なら共通のテーマ
   const sel = bgmCfg.sel;
   if (typeof sel === 'number' && sel >= 0 && sel <= 6) return 'theme:' + sel;
   const si = lcd.res && lcd.res.win ? lcd.res.symIdx : -1;
