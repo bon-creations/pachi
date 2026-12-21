@@ -4375,7 +4375,7 @@ function bgmWAStart(name, url, rate) {
     try { const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = buf; src.loop = true; src.playbackRate.value = rate || 1; g.gain.value = snd.mute ? 0 : Math.min(1, snd.bgm); src.connect(g); g.connect(ac.destination); src.start(0); { const ea = bgmAudio.el; if (ea) { try { ea.pause(); } catch (e) {} ea.onplaying = () => { if (bgmWA) { try { ea.pause(); } catch (e) {} } }; } } /* WebAudioで鳴らし始めたら、<audio>のほうは止める（二重に鳴らない） */ bgmWA = { src, g, name }; } catch (e) {}
   };
   if (bgmBuf[url]) { go(bgmBuf[url]); return; }
-  fetch(url).then(r => r.arrayBuffer()).then(ab => new Promise((ok, ng) => ac.decodeAudioData(ab, ok, ng))).then(b => { bgmBuf[url] = b; go(b); }).catch(() => {});
+  fetch(url).then(r => r.arrayBuffer()).then(ab => new Promise((ok, ng) => ac.decodeAudioData(ab, ok, ng))).then(b => { Object.keys(bgmBuf).forEach(k => { delete bgmBuf[k]; }); bgmBuf[url] = b; go(b); })   /* デコード済みの曲は1曲ぶんだけ持つ（スマホのメモリを食いすぎて画面が真っ黒になるのを防ぐ） */.catch(() => {});
 }
 const bgmEls = {}; let bgmBlocked = false;
 /* 最初のタップで曲の要素を“解錠”しておく（スマホでは、タップなしで作った音は鳴らないことがある）。ブロックされていた曲は次のタップで鳴らし直す */
@@ -4455,7 +4455,7 @@ function bgmPlay(name) {
       const p = a.play(); if (p && p.catch) p.catch(err => { if (err && err.name === 'NotAllowedError') bgmBlocked = true; else if (bgm.name === name && !bgmWA) { bgmAudio.el = null; bgmProc(name); } });   // 曲ファイルが読めない（置き忘れなど）なら内蔵曲に
       a.onerror = () => { if (bgm.name === name && bgmAudio.el === a && !bgmWA) { bgmAudio.el = null; bgmProc(name); } };   // ブロックされたら、次のタップで鳴らし直す
       bgmAudio.el = a;
-      setTimeout(() => { try { if (bgm.name === name && bgmAudio.el === a && (a.paused || a.currentTime < 0.05)) bgmWAStart(name, url, a.playbackRate); } catch (e) {} }, 4000);   // 1.5秒たっても進んでいなければ、WebAudioで鳴らす
+      setTimeout(() => { try { if (bgm.name === name && bgmAudio.el === a && !bgmBlocked && !a.error && a.readyState < 2 && a.currentTime < 0.05) bgmWAStart(name, url, a.playbackRate);   /* 曲全体のデコードは重い（スマホが固まる）ので、読み込みが本当に止まっているときだけ */ } catch (e) {} }, 4000);   // 1.5秒たっても進んでいなければ、WebAudioで鳴らす
       return;
     } catch (e) { bgmAudio.el = null; }   // 失敗したら内蔵曲にフォールバック
   }
