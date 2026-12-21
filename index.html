@@ -4459,10 +4459,17 @@ function bgmWAStart(name, url, rate) {
 }
 const bgmEls = {}; let bgmBlocked = false;
 /* 最初のタップで曲の要素を“解錠”しておく（スマホでは、タップなしで作った音は鳴らないことがある）。ブロックされていた曲は次のタップで鳴らし直す */
+let BGM_ONE = null;   /* iPhone対策：BGM用のaudio要素は1つだけ作って使い回す（曲ごとに作ると全曲を読み込んで固まる） */
+function bgmEl(name, url) {
+  if (!BGM_ONE) { BGM_ONE = new Audio(); BGM_ONE.preload = 'none'; }
+  if (BGM_ONE.dataset.u !== url) { try { BGM_ONE.pause(); } catch (e) {} BGM_ONE.src = url; BGM_ONE.dataset.u = url; BGM_ONE.muted = false; try { BGM_ONE.load(); } catch (e) {} }
+  bgmEls[name] = BGM_ONE; return BGM_ONE;
+}
 function bgmUnlock() {
   ['spin2', 'spin3', 'fever', 'prism', 'winPrism', 'winStar', 'winBon', 'winHyoe', 'winOko', 'winNiko', 'winHyoe2', 'winNemu', 'winTere', 'winMogu', 'winNiji', 'winSecret', 'jitanBgm'].concat(typeof bgmCfg.sel === 'number' && bgmCfg.sel >= 0 && bgmCfg.sel <= 6 ? ['theme:' + bgmCfg.sel] : []).forEach(n => {
     const u = bgmCustomUrl(n); if (!u) return;
-    let a = bgmEls[n]; if (!a || a.dataset.u !== u) { a = new Audio(u); a.dataset.u = u; a.preload = 'auto'; a.loop = true; bgmEls[n] = a; }
+    if (BGM_ONE && BGM_ONE._ul) return;   // 解錠は1つの要素で1回だけ
+    let a = (BGM_ONE && BGM_ONE.dataset.u) ? BGM_ONE : bgmEl(n, u); a.loop = true;
     if (a === bgmAudio.el || !a.paused || a._ul || bgmWA || (bgmAudio.el && !bgmAudio.el.paused)) return;   // 解錠は1曲につき1回だけ。曲が流れている間は他の要素にさわらない（タップのたびに音が途切れる・急に鳴るのを防ぐ）
     try { a._ul = 1; a.muted = true; const v0 = a.volume; a.volume = 0; const p = a.play(); if (p && p.then) p.then(() => { if (a !== bgmAudio.el) { a.pause(); try { a.currentTime = 0; } catch (e) {} a.muted = false; a.volume = v0; } }).catch(() => { a._ul = 0; a.muted = false; a.volume = v0; }); } catch (e) { a._ul = 0; }
   });
@@ -4526,7 +4533,7 @@ function bgmPlay(name) {
   const url = bgmCustomUrl(name);
   if (url) {
     try {
-      let a = bgmEls[name]; if (!a || a.dataset.u !== url) { a = new Audio(url); a.dataset.u = url; a.preload = 'auto'; bgmEls[name] = a; }
+      const a = bgmEl(name, url);
       a.onplaying = null; a.loop = true; a.volume = snd.mute ? 0 : Math.min(1, snd.bgm); a.muted = false; try { a.currentTime = 0; } catch (e) {}
       a.preservesPitch = true; a.mozPreservesPitch = true; a.webkitPreservesPitch = true; a.playbackRate = 1;
       if (name.indexOf('spin') === 0 && typeof supportOn === 'function' && supportOn()) { a.playbackRate = SPIN_FAST_RATE; }   // 時短中は変動が速いので、曲も速く（キーは原曲のまま）
