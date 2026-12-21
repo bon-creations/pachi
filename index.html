@@ -491,6 +491,7 @@ const YOKOKU = {
   'bon-swarm':   { name: 'ボン群',         tier: 0, winW: 15, loseW: 20, dur: 1.6 },
   'bon-text':    { name: 'ボン文字予告',   tier: 0, winW: 15, loseW: 25, dur: 1.4 },
   'cutin':       { name: 'キャラクターカットイン', tier: 1, winW: 20, loseW: 8, dur: 1.5 },
+  'scene-cutin': { name: 'ボンたちのカットイン', tier: 2, winW: 9, loseW: 2.5, dur: 2.0 },
   'bg-change':   { name: '背景変化',       tier: 1, winW: 18, loseW: 7, dur: 0.8 },
   'star-fx':     { name: '星のエフェクト', tier: 1, winW: 15, loseW: 6, dur: 1.6 },
   'special-sym': { name: '特殊図柄予告',   tier: 2, winW: 12, loseW: 5, dur: 1.6 },
@@ -857,7 +858,7 @@ function openRound() { bonus.count = 0; bonus.open = true; bonus.timer = 0; sfxR
 function playYokokuSe(id) {
   const t = YOKOKU[id].tier;
   if (id === 'lag') return;   // 違和感演出は「音が消える」のが演出
-  if (id === 'cutin' || id === 'niji-appear' || id === 'oshi-call') sfxChara();
+  if (id === 'cutin' || id === 'scene-cutin' || id === 'niji-appear' || id === 'oshi-call') sfxChara();
   if (t === 0) sfxYk(); else if (t === 1 || t === 2) sfxChance(); else sfxHot();
 }
 function skipEffect() {
@@ -1179,6 +1180,17 @@ function drawYokoku(c, y, tr, dur, P) {
     c.beginPath(); c.moveTo(bx + 2, by + 34); c.lineTo(bx - 14, by + 44); c.lineTo(bx + 4, by + 24); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.stroke();
     c.fillStyle = '#3a2a10'; c.font = '900 15px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(line, bx + bw / 2, by + 28, bw - 16);
     c.restore();
+  }
+  else if (id === 'scene-cutin') {   /* ボンたちの絵のカットイン：ぐっと拡大して、ふわっと消える */
+    DEMO_IMG = DEMO_IMG || DEMO_SCENES.map(u => Object.assign(new Image(), { src: u }));
+    const im = DEMO_IMG[(((P.pat | 0) + (A[0] | 0)) % DEMO_IMG.length + DEMO_IMG.length) % DEMO_IMG.length];
+    if (im && im.complete && im.naturalWidth) {
+      const a = Math.min(1, p * 6) * Math.min(1, (1 - p) * 6), zoom = 0.82 + 0.18 * ease(p * 2), fw = (lw - 26) * zoom, fh = Math.min(lh - 70, fw * 0.78) * zoom;
+      const sc = Math.min(fw / im.naturalWidth, fh / im.naturalHeight), w = im.naturalWidth * sc, h = im.naturalHeight * sc, cx = lx + lw / 2, cy = ly + lh * 0.52;
+      c.save(); c.globalAlpha = a * 0.55; c.fillStyle = '#000'; c.fillRect(lx, ly, lw, lh); c.globalAlpha = a; c.translate(cx, cy); c.rotate(Math.sin(tr * 14) * 0.012 * (1 - p));
+      c.fillStyle = '#fff'; c.fillRect(-w / 2 - 6, -h / 2 - 6, w + 12, h + 12); c.drawImage(im, -w / 2, -h / 2, w, h); c.restore();
+      c.save(); c.textAlign = 'center'; c.globalAlpha = a; outText(c, 'チャンス！', lx + lw / 2, ly + 34, 24, '#ffd86b', '#7c2d12'); c.restore();
+    }
   }
   else if (id === 'seven-bons') { for (let i = 0; i < 7; i++) { const e = ease(p * 3 - i * 0.2); drawBonFull(c, i, lx + 18 + i * 34, ly + lh + 4 - Math.abs(Math.sin(tr * 8 + i)) * 8, 58 * e + 4, 1, false); } outText(c, '7色ボン集合！', lx + lw / 2, ly + 40, 18, '#fff', '#c2185b'); if (p > 0.5) { const sk = stkPick('g', P.win, P.pat), e2 = ease((p - 0.5) * 4); if (sk) drawStk(c, sk, lx + lw / 2, ly + lh - 10, 120 * e2, 0.96, Math.sin(tr * 7) * 0.04); } }
 }
