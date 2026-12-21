@@ -2781,7 +2781,8 @@ function resize() {
   const wrap = document.getElementById('boardWrap');
   const aw = wrap.clientWidth, ah = wrap.clientHeight;
   const css = Math.max(0.2, Math.min(aw / W, ah / H));
-  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);   // iPhoneのメモリ対策：描画の細かさは2倍まで
+  const rk = aw + 'x' + ah + 'x' + dpr + lcdZoom; if (resize._k === rk) return; resize._k = rk;   // 大きさが同じなら作り直さない
   S = css * dpr;
   cv.style.width = (W * css) + 'px'; cv.style.height = (H * css) + 'px';
   cv.width = Math.round(W * S); cv.height = Math.round(H * S);
