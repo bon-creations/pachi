@@ -515,6 +515,9 @@ const REACHES = {
   normal:  { name: 'ノーマルリーチ',   tier: 0, dur: 2.6, winW: 20, loseW: 60 },
   bon:     { name: 'ボンちゃんリーチ', tier: 1, dur: 4.2, winW: 25, loseW: 25 },
   coop:    { name: '協力リーチ',       tier: 2, dur: 5.6, winW: 25, loseW: 10 },
+  mini:    { name: 'ミニボンのあつまりリーチ', tier: 1, dur: 4.6, winW: 18, loseW: 14 },
+  onigiri: { name: 'おにぎりリーチ',   tier: 1, dur: 4.4, winW: 16, loseW: 12 },
+  seven:   { name: '7人そろいリーチ', tier: 3, dur: 7.4, winW: 12, loseW: 2 },
   niji:    { name: 'にじボンリーチ',   tier: 3, dur: 6.5, winW: 15, loseW: 4 },
   special: { name: 'スペシャルリーチ', tier: 3, dur: 9.0, winW: 15, loseW: 1 },
 };
@@ -1237,6 +1240,32 @@ function drawReachScene(c, id, tr, P) {
     for (let i = 0; i < 9; i++) { const q = (tr * 0.8 + i * 0.11) % 1, sx = lx + 44 + (i % 3) * 76; starPath(c, sx + (mx - sx) * q, ly + 130 + (my - ly - 130) * q, 4.5); c.fillStyle = RB[i % 7]; c.fill(); }
     c.fillStyle = '#fff'; c.font = 'bold 13px "Zen Maru Gothic", sans-serif'; c.fillText(tr > 1.2 ? 'せーの！みんなで！' : 'ボンたち集合！', mx, ly + 140);
     if (p > 0.88) { c.fillStyle = `rgba(255,255,255,${(p - 0.88) * 6})`; c.fillRect(lx, ly, lw, lh); }
+  } else if (id === 'mini') {   /* ミニボンがどんどん集まる。多いほどアツい */
+    c.fillStyle = `rgba(255,120,200,${0.12 + pulse * 0.1})`; c.fillRect(lx, ly, lw, lh);
+    const n = Math.min(24, Math.floor(tr * 6));
+    for (let i = 0; i < n; i++) { const born = i / 6, a = Math.min(1, (tr - born) * 2.5), col = i % 7, tx = lx + 20 + ((i * 53) % (lw - 40)), ty = ly + lh - 18 - Math.floor(i / 6) * 22, fy = ty - (1 - a) * 90;
+      drawBonFull(c, col, tx, fy + 10 - Math.abs(Math.sin(tr * 6 + i)) * 4, 34, 1, i % 2 === 0); }
+    outText(c, n >= 24 ? 'ボンだらけ！！' : `ミニボン ${n}にん あつまった！`, mx, ly + 140, 14, '#fff', '#c01a78');
+    if (p > 0.86) { c.fillStyle = `rgba(255,255,255,${(p - 0.86) * 7})`; c.fillRect(lx, ly, lw, lh); }
+  } else if (id === 'onigiri') {   /* おにぎりリーチ：もぐボンがにぎる。できばえで運命が決まる */
+    c.fillStyle = `rgba(255,230,150,${0.16 + pulse * 0.08})`; c.fillRect(lx, ly, lw, lh);
+    drawBonFull(c, 3, lx + 60, ly + lh + 4 - Math.abs(Math.sin(tr * 7)) * 6, 96, 1, false);
+    const sz = 30 + Math.min(1, tr / 2.8) * 56, wob = Math.sin(tr * 14) * (tr < 2.8 ? 5 : 0);
+    c.save(); c.translate(mx + 40 + wob, my + 4); c.font = sz + 'px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    if (p > 0.8) { c.shadowColor = '#ffd84a'; c.shadowBlur = 24 + pulse * 16; }
+    c.fillText('🍙', 0, 0); c.restore();
+    for (let i = 0; i < 4; i++) { const q = (tr * 1.2 + i * 0.25) % 1; c.fillStyle = `rgba(255,255,255,${0.7 * (1 - q)})`; c.beginPath(); c.arc(mx + 10 + i * 22, my - 26 - q * 40, 3 + q * 4, 0, 7); c.fill(); }
+    outText(c, tr < 2.8 ? 'ぎゅっ ぎゅっ…' : 'できた！！', mx, ly + 140, 14, '#fff', '#a8641a');
+    if (p > 0.88) { c.fillStyle = `rgba(255,255,255,${(p - 0.88) * 8})`; c.fillRect(lx, ly, lw, lh); }
+  } else if (id === 'seven') {   /* 7人そろいリーチ：1人ずつ登場して、最後に全員で決める */
+    c.fillStyle = 'rgba(20,0,50,.55)'; c.fillRect(lx, ly, lw, lh);
+    drawRays(c, mx, my, 150, tr, 0.16, 10);
+    const per = 0.7, n = Math.min(7, Math.floor(tr / per));
+    for (let i = 0; i <= Math.min(6, n); i++) { const q = Math.min(1, (tr - i * per) * 2.2), x = lx + 30 + i * ((lw - 60) / 6), yy = ly + lh + 4 - Math.abs(Math.sin(tr * 5 + i)) * 8 - (i % 2) * 34;
+      c.save(); c.globalAlpha = q; drawBonFull(c, i, x, yy + (1 - q) * 50, 62, 1, i > 3); c.restore();
+      if (tr - i * per < 0.5) { c.strokeStyle = RB[i]; c.lineWidth = 3; c.globalAlpha = 1 - (tr - i * per) * 2; c.beginPath(); c.arc(x, ly + lh - 30, (tr - i * per) * 90, 0, 7); c.stroke(); c.globalAlpha = 1; } }
+    outText(c, tr < 5.1 ? `${Math.min(7, n + 1)}にん めの とうじょう！` : 'ぜんいん で きめる！！', mx, ly + 140, 14, '#fff', '#5a1fa0');
+    if (p > 0.88) { drawRays(c, mx, my, 170, tr, (p - 0.88) * 8, 12); c.fillStyle = `rgba(255,255,255,${(p - 0.9) * 9})`; c.fillRect(lx, ly, lw, lh); }
   } else if (id === 'niji') {
     const e = ease(p * 2.5); c.save();
     for (let k = 0; k < 7; k++) { c.strokeStyle = RB[k]; c.lineWidth = 6; c.globalAlpha = 0.85; c.beginPath(); c.arc(mx, ly + lh + 20, 70 + k * 8, Math.PI, Math.PI + Math.PI * Math.min(1, e + k * 0.02)); c.stroke(); }
@@ -2628,7 +2657,8 @@ function drawYaku() {
   c.fillStyle = g; c.beginPath(); c.arc(x, y, r + 5, 0, 7); c.fill();
   c.fillStyle = '#16113a'; c.beginPath(); c.arc(x, y, r - 1, 0, 7); c.fill();
   RB.forEach((col, i) => { c.strokeStyle = col; c.lineWidth = 3.4; c.beginPath(); const a0 = t * sp + i * 0.9; c.arc(x, y, r - 5, a0, a0 + 0.75); c.stroke(); });
-  c.fillStyle = win ? `hsl(${(t * 300) % 360},100%,70%)` : '#ffd86b'; starPath(c, x, y + 1, 10); c.fill();
+  if (win && !calm) { c.save(); c.translate(x, y); c.globalAlpha = 0.5; for (let k = 0; k < 8; k++) { c.rotate(Math.PI / 4); c.fillStyle = `hsl(${(k * 45 + t * 200) % 360},100%,65%)`; c.beginPath(); c.moveTo(r + 6, -3); c.lineTo(r + 18 + Math.sin(t * 12 + k) * 5, 0); c.lineTo(r + 6, 3); c.fill(); } c.restore(); }
+  c.fillStyle = win ? `hsl(${(t * 300) % 360},100%,70%)` : '#ffd86b'; starPath(c, x, y + 1, 10 + (win ? 2 * Math.sin(t * 14) : 0)); c.fill();
   c.restore();
 }
 function drawDen() {
@@ -2695,6 +2725,23 @@ function lampTier() {
     if (P.reach && t >= P.R) { k = Math.max(k, REACHES[P.reach].tier + (P.premium ? 1 : 0)); seen = true; }
     return seen ? k : -1;
   } catch (e) { return -1; }
+}
+function drawBeacons() {   /* 台の上の左右にパトランプ。リーチ・大当たり・確変で回って光る（見た目だけ） */
+  const win = winActive(), lt = win ? -1 : lampTier(), t = performance.now() / 1000;
+  const on = win || lt >= 1 || supportOn(); if (!on && !calm) { /* 消灯でも小さく見せる */ }
+  const col = win ? `hsl(${(t * 300) % 360},100%,60%)` : lt >= 3 ? '#ff3a4a' : lt === 2 ? '#3aa8ff' : lt === 1 ? '#3aff88' : supportOn() ? '#ff7acb' : '#5a5a6a';
+  const c = ctx; c.save(); c.scale(S, S);
+  for (const bx of [FRAME + 12, W - FRAME - 12]) {
+    const by = FRAME + 8;
+    c.fillStyle = '#3a3248'; roundRect(c, bx - 8, by + 4, 16, 6, 2); c.fill();
+    c.fillStyle = on ? col : '#4a4458'; c.globalAlpha = on ? 0.9 : 0.8; c.beginPath(); c.arc(bx, by + 2, 7, Math.PI, 0); c.lineTo(bx + 7, by + 5); c.lineTo(bx - 7, by + 5); c.fill(); c.globalAlpha = 1;
+    if (on && !calm) {
+      const a = t * (win ? 9 : 5) + (bx > W / 2 ? Math.PI : 0);
+      c.globalAlpha = 0.3; const g = c.createLinearGradient(bx, by, bx + Math.cos(a) * 46, by + Math.sin(a) * 30); g.addColorStop(0, col); g.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = g; c.beginPath(); c.moveTo(bx, by + 2); c.lineTo(bx + Math.cos(a - 0.28) * 46, by + 2 + Math.sin(a - 0.28) * 34); c.lineTo(bx + Math.cos(a + 0.28) * 46, by + 2 + Math.sin(a + 0.28) * 34); c.closePath(); c.fill(); c.globalAlpha = 1;
+    }
+  }
+  c.restore();
 }
 function drawBoardLamps() {
   const c = ctx, t = performance.now() / 1000, win = winActive(), lt = win ? -1 : lampTier(); c.save(); c.scale(S, S);
@@ -2765,7 +2812,7 @@ function draw() {
     ctx.fillStyle = `rgba(255,80,80,${flash * 0.5})`;
     ctx.beginPath(); ctx.arc((CHUCKER.x + CHUCKER.w / 2) * S, (CHUCKER.y + 8) * S, 40 * S * (1.3 - flash * 0.3), 0, 7); ctx.fill();
   }
-  drawBoardLamps(); drawSigns();
+  drawBoardLamps(); drawSigns(); drawBeacons();
   drawLCDCanvas();
   fxCtx.setTransform(1, 0, 0, 1, 0, 0); fxCtx.clearRect(0, 0, fxCv.width, fxCv.height);
   drawIntro();
@@ -3163,7 +3210,7 @@ function updateTray() {
   tu.style.width = Math.min(100, state.have / CAP_UP * 100) + '%'; $('trUpN').textContent = state.have;
   $('trDn').style.width = Math.min(100, state.shimo / CAP_DN * 100) + '%'; $('trDnN').textContent = state.shimo;
   $('trDn').parentNode.classList.toggle('full', state.shimo >= CAP_DN);
-  const bx = Math.floor(state.box / BOX_UNIT); $('boxN').textContent = `箱${bx}＋${state.box % BOX_UNIT}`;
+  const bx = Math.floor(state.box / BOX_UNIT); $('boxN').textContent = `${'📦'.repeat(Math.min(bx, 5))}${bx > 5 ? '+' : ''} 箱${bx}＋${state.box % BOX_UNIT}`;
   $('bPull').disabled = state.shimo <= 0; $('bBack').disabled = state.shimo <= 0 || state.have >= CAP_UP;
 }
 function updateHud() {
