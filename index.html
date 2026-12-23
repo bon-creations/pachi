@@ -515,8 +515,8 @@ const REACHES = {
   normal:  { name: 'ノーマルリーチ',   tier: 0, dur: 2.6, winW: 20, loseW: 60 },
   bon:     { name: 'ボンちゃんリーチ', tier: 1, dur: 4.2, winW: 25, loseW: 25 },
   coop:    { name: '協力リーチ',       tier: 2, dur: 5.6, winW: 25, loseW: 10 },
-  mini:    { name: 'ミニボンのあつまりリーチ', tier: 1, dur: 4.6, winW: 18, loseW: 14 },
-  onigiri: { name: 'おにぎりリーチ',   tier: 1, dur: 4.4, winW: 16, loseW: 12 },
+  mini:    { name: 'ミニボンのあつまりリーチ', tier: 1, dur: 4.6, winW: 18, loseW: 8 },
+  onigiri: { name: 'おにぎりリーチ',   tier: 1, dur: 4.4, winW: 16, loseW: 8 },
   seven:   { name: '7人そろいリーチ', tier: 3, dur: 7.4, winW: 12, loseW: 2 },
   niji:    { name: 'にじボンリーチ',   tier: 3, dur: 6.5, winW: 15, loseW: 4 },
   special: { name: 'スペシャルリーチ', tier: 3, dur: 9.0, winW: 15, loseW: 1 },
@@ -742,7 +742,7 @@ function stageStep() {   // 1回転ごとに呼ぶ。見せ方だけ（当たり
   if (--STAGE.left > 0) return;
   const pick = ['', 'umi', 'matsuri', 'yoru'].filter(k => k !== STAGE.k), nk = pick[Math.floor(Math.random() * pick.length)];
   const first = !STAGE.init; STAGE.init = true; STAGE.k = nk; STAGE.left = 6 + Math.floor(Math.random() * 10);
-  if (!first) { G.rec.stage = (G.rec.stage | 0) + 1; try { toast('ステージチェンジ！ ' + STAGE_NAME[nk]); sfxChance(); } catch (e) {} }
+  if (!first) { G.rec.stage = (G.rec.stage | 0) + 1; dm('stagec'); try { toast('ステージチェンジ！ ' + STAGE_NAME[nk]); sfxChance(); } catch (e) {} }
 }
 const modeW = k => (MODE_W[curMode()] && MODE_W[curMode()][k]) || 1;
 function shakeCab(ms) {   // 台がぶるぶる震える（見た目だけ）
@@ -850,7 +850,7 @@ function holdUpgrade() {
   const ladder = ['blue', 'green', 'red', 'zebra', 'rainbow'];
   for (const q of state.queue) {
     if (!q || q.hc === 'rainbow') continue;
-    if (Math.random() < (q.win ? 0.3 : 0.05)) { q.hc = ladder[ladder.indexOf(q.hc || 'blue') + 1]; q.hshow = true; q.hflash = performance.now(); if (q.hc === 'zebra') G.rec.zebra = (G.rec.zebra | 0) + 1; setTimeout(() => { if (q.hc === 'rainbow' || q.hc === 'zebra') sfxChance(); else sfxHoldUp(); }, 500); break; }
+    if (Math.random() < (q.win ? 0.3 : 0.05)) { q.hc = ladder[ladder.indexOf(q.hc || 'blue') + 1]; q.hshow = true; q.hflash = performance.now(); if (q.hc === 'zebra') G.rec.zebra = (G.rec.zebra | 0) + 1; dm('zebra'); setTimeout(() => { if (q.hc === 'rainbow' || q.hc === 'zebra') sfxChance(); else sfxHoldUp(); }, 500); break; }
   }
 }
 function onStart() {
@@ -858,7 +858,7 @@ function onStart() {
   if (state.queue.length < LOTTERY.holdMax) {
     const res = drawLottery(); res.hc = pickHoldColor(res.win); res.hshow = res.hc === 'blue';
     if (state.queue.length >= 1 && (res.win ? Math.random() < 0.40 : Math.random() < 0.03)) res.chainLen = Math.min(3, state.queue.length + 1);   // 連続予告：何回転か前から、じわじわ盛りあがる（外れのときもたまにある）
-    if (res.hc !== 'blue') setTimeout(() => { res.hshow = true; res.hflash = performance.now(); if (res.hc === 'zebra') G.rec.zebra = (G.rec.zebra | 0) + 1; if (res.hc === 'rainbow' || res.hc === 'zebra') sfxChance(); else sfxYk(); }, 650);   // 最初は青で入り、少しして色が変わる
+    if (res.hc !== 'blue') setTimeout(() => { res.hshow = true; res.hflash = performance.now(); if (res.hc === 'zebra') G.rec.zebra = (G.rec.zebra | 0) + 1; dm('zebra'); if (res.hc === 'rainbow' || res.hc === 'zebra') sfxChance(); else sfxYk(); }, 650);   // 最初は青で入り、少しして色が変わる
     state.queue.push(res); sfxHold();
   }
   startNextSpin();
@@ -910,7 +910,7 @@ function updateLCD(dt) {
       if (lcd._hb >= 0.95 - 0.55 * q) { lcd._hb = 0; lcd._hbp = 1; if (REACHES[P.reach].tier >= 1 || q > 0.5) sfxHeart(0.6 + 0.5 * q); }
     } else lcd._hb = 0;
     if (P.up && !lcd.skipped && t >= P.up.at) once('reachUp', () => { P.reach = P.up.to; P.R = t; dexMark('rc', P.reach); sfxReachUp(); try { sfxKime(false); } catch (e) {} vib([70, 40, 110]); toast('リーチ発展！！'); if (P.reach === 'bon' || P.reach === 'coop') bonSeen(P.chars[0]); });
-    if (P.reach && !lcd.skipped && t >= P.R) once('reach', () => { vib([30, 40, 30]); if (bgmDuckTo >= 1) bgmDuck(0.35, 250); glossHint('リーチ', 800); dm('reach'); dexMark('rc', P.reach); if (P.reach === 'bon' || P.reach === 'coop') bonSeen(P.chars[0]); if (P.reach === 'niji') bonSeen(6); if (MODE.k === 'normal' && (P.reach === 'special' || P.reach === 'niji' || !spinBgmRate(true))) bgmStop(); sfxReach(); if (P.reach === 'special') bgmPlay('special'); if (P.reach === 'niji') sfxNiji(); bonSay(P.reach === 'niji' ? 'プレミアム！' : 'リーチ！', P.reach === 'niji' ? 6 : P.chars[0]); });
+    if (P.reach && !lcd.skipped && t >= P.R) once('reach', () => { vib([30, 40, 30]); if (bgmDuckTo >= 1) bgmDuck(0.35, 250); glossHint('リーチ', 800); dm('reach'); if (P.reach === 'mini' || P.reach === 'onigiri' || P.reach === 'seven') dm('nreach'); dexMark('rc', P.reach); if (P.reach === 'bon' || P.reach === 'coop') bonSeen(P.chars[0]); if (P.reach === 'niji') bonSeen(6); if (MODE.k === 'normal' && (P.reach === 'special' || P.reach === 'niji' || !spinBgmRate(true))) bgmStop(); sfxReach(); if (P.reach === 'special') bgmPlay('special'); if (P.reach === 'niji') sfxNiji(); bonSay(P.reach === 'niji' ? 'プレミアム！' : 'リーチ！', P.reach === 'niji' ? 6 : P.chars[0]); });
     if (lcd.stopped[0] && lcd.stopped[1] && lcd.stopped[2]) {
       if (lcd.res.win || ((bgm.name || '').indexOf('spin') !== 0 && !(MODE.k !== 'normal' && bgm.name === modeBgm()))) bgmStop();   // ハズレなら曲は止めずに流し続ける（海物語のように、変動のたびに途切れない）
       P.sym.forEach(x => { G.dex.symSeen[x] = 1; });
@@ -1200,7 +1200,7 @@ function drawYokoku(c, y, tr, dur, P) {
   }
   else if (id === 'scene-cutin') {   /* ボンたちの絵のカットイン：ぐっと拡大して、ふわっと消える */
     DEMO_IMG = DEMO_IMG || DEMO_SCENES.map(u => Object.assign(new Image(), { src: u }));
-    if (!y._seen) { y._seen = 1; if (y.tier >= 3) G.rec.geki = (G.rec.geki | 0) + 1; }
+    if (!y._seen) { y._seen = 1; if (y.tier >= 3) { G.rec.geki = (G.rec.geki | 0) + 1; dm('geki'); } }
     const im = DEMO_IMG[(y.sc != null ? y.sc : (P.pat | 0) + (A[0] | 0)) % DEMO_IMG.length];
     if (im && im.complete && im.naturalWidth) {
       const a = Math.min(1, p * 6) * Math.min(1, (1 - p) * 6), zoom = 0.82 + 0.18 * ease(p * 2), fw = (lw - 26) * zoom, fh = Math.min(lh - 70, fw * 0.78) * zoom;
@@ -3013,6 +3013,8 @@ function dailyCheck() { const t = todayKey(); if (G.daily.date !== t) G.daily = 
 const WEEKLY = [
   { id: 'shot', label: '玉を1000発打つ', goal: 1000, r: 3 }, { id: 'spin', label: '500回転させる', goal: 500, r: 3 },
   { id: 'win', label: '大当たりを10回引く', goal: 10, r: 3 }, { id: 'kaku', label: '確変に5回突入する', goal: 5, r: 4 },
+  { id: 'zebra', label: 'ゼブラ保留を3回見る', goal: 3, r: 3 }, { id: 'nreach', label: 'ミニボン・おにぎり・7人そろいリーチを5回見る', goal: 5, r: 3 },
+  { id: 'geki', label: '激アツのカットインを2回見る', goal: 2, r: 3 }, { id: 'stagec', label: 'ステージチェンジを10回見る', goal: 10, r: 2 },
 ];
 function weekKey() { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 function weeklyCheck() { const k = weekKey(); if (!G.weekly || G.weekly.week !== k) G.weekly = { week: k, m: {}, claimed: {} }; }
