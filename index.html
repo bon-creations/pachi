@@ -606,7 +606,8 @@ function gachaRoll(kind) {
 const partOwned = key => Object.keys(PARTS).some(id => PARTS[id].key === key && (G.gacha.cards[id] || 0) > 0);
 let custom = { mode: 'auto', deco: 'on', frame: 'asia', hold: 'dot', fx: 'none', ykChar: 'auto', yk: {}, lcd: 'none', board: 'none', sym: 'normal', ball: 'silver', nail: 'gold', ui: 'gold', reach: 'none', art: 'new', oshiDeco: 'on', ethcol: 'off', bfx: 'none', bg: 'none', se: 'normal', hall: 'on', heart: 'on', voice: 'on', sub: 'on', toolsOff: {}, lastTab: 'look' };
 try { const sv = JSON.parse(localStorage.getItem('bonutopia_custom') || 'null'); if (sv && typeof sv === 'object') custom = Object.assign(custom, sv); } catch (e) {}
-if (!['wa', 'india', 'mexico', 'celtic', 'andes', 'asia', 'africa', 'mideast', 'bon0', 'bon1', 'bon2', 'bon3', 'bon4', 'bon5', 'bon6', 'oshi', 'last'].includes(custom.frame)) custom.frame = 'asia';   // 以前の枠（金・リボンなど）は、アジア風に切り替え
+if (!['wa', 'india', 'mexico', 'celtic', 'andes', 'asia', 'africa', 'mideast', 'bon0', 'bon1', 'bon2', 'bon3', 'bon4', 'bon5', 'bon6', 'oshi', 'last', 'spec'].includes(custom.frame)) custom.frame = 'asia';
+try { if (custom.frame === 'asia' && !localStorage.getItem('pachi_specFrame')) { custom.frame = 'spec'; localStorage.setItem('pachi_specFrame', '1'); } } catch (e) {}   // 初回だけ、スペックに合わせる枠に切りかえ（あとで自分で選びなおせる）   // 以前の枠（金・リボンなど）は、アジア風に切り替え
 const BON_C = [['おこボン', 'oko', '#e0506a', '255,60,70', '#fff0f0'], ['にこボン', 'niko', '#f2b632', '255,200,60', '#fff8e0'], ['ひょえボン', 'hyoe', '#3f8ae0', '60,120,255', '#eef6ff'], ['もぐボン', 'mogu', '#3fa564', '60,200,110', '#effbe8'], ['ねむボン', 'nemu', '#7a5ad0', '170,80,255', '#f3eeff'], ['てれボン', 'tere', '#e0689a', '255,120,170', '#fff0f6']];
 const mixc = (hex, t) => { const n = parseInt(hex.slice(1), 16), c = k => Math.round(((n >> k) & 255) * (1 - t) + 255 * t); return '#' + [16, 8, 0].map(k => c(k).toString(16).padStart(2, '0')).join(''); };
 const dk = (hex, t) => { const n = parseInt(hex.slice(1), 16), c = k => Math.round(((n >> k) & 255) * t); return '#' + [16, 8, 0].map(k => c(k).toString(16).padStart(2, '0')).join(''); };
@@ -2400,7 +2401,7 @@ function drawBonFrame(c) {
   });
   c.restore();
 }
-const FRAME_STYLE = { wa: '和風（日本）', andes: 'アンデス風', asia: 'アジア風', africa: 'アフリカ風', mideast: '中東風', india: 'インド風', mexico: 'メキシコ風', celtic: 'ケルト（アイルランド）風', oshi: '推しボンに合わせる', last: '前に当たったボンに合わせる', bon0: 'おこボンカラー', bon1: 'にこボンカラー', bon2: 'ひょえボンカラー', bon3: 'もぐボンカラー', bon4: 'ねむボンカラー', bon5: 'てれボンカラー', bon6: 'にじボンカラー' };
+const FRAME_STYLE = { spec: 'スペックに合わせる（甘デジ・ミドルなど台ごとに変わる）', wa: '和風（日本）', andes: 'アンデス風', asia: 'アジア風', africa: 'アフリカ風', mideast: '中東風', india: 'インド風', mexico: 'メキシコ風', celtic: 'ケルト（アイルランド）風', oshi: '推しボンに合わせる', last: '前に当たったボンに合わせる', bon0: 'おこボンカラー', bon1: 'にこボンカラー', bon2: 'ひょえボンカラー', bon3: 'もぐボンカラー', bon4: 'ねむボンカラー', bon5: 'てれボンカラー', bon6: 'にじボンカラー' };
 function framePts() {
   const R7 = RC + 7, cx1 = FRAME + RC, cx2 = W - FRAME - RC, cy = FRAME + RC, pts = [];
   const seg = (x0, y0, x1, y1, step) => { const L = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.round(L / step)); for (let i = 0; i < n; i++) { const t = i / n; pts.push({ x: x0 + (x1 - x0) * t, y: y0 + (y1 - y0) * t, a: Math.atan2(y1 - y0, x1 - x0) }); } };
@@ -2417,8 +2418,10 @@ function lastBonWin() {   // 前に当たったボン（ボンの図柄で当た
   for (let i = h.length - 1; i >= 0; i--) { const d = SYM_DEFS[h[i].sym]; if (d && d.kind === 'bon') return d.bon; }
   return -1;
 }
+const SPEC_FRAME = { 10: 'bon6', 99: 'bon5', 199: 'asia', 319: 'wa', 399: 'india' };   // 台のスペックごとの筐体（甘デジ＝ピンクのかわいい台、ミドル＝和風、ハイミドル＝きらびやかなインド風…）
 function frameResolved() {   // 'oshi'（推しボンに合わせる）・'last'（前に当たったボンに合わせる）を、ボンカラーの枠に置きかえる
   const f = custom.frame;
+  if (f === 'spec') return SPEC_FRAME[LOTTERY.prob] || 'asia';
   if (f === 'oshi') { const b = typeof bgmCfg.sel === 'number' ? bgmCfg.sel : lastBonWin(); return b >= 0 ? 'bon' + b : 'asia'; }
   if (f === 'last') { const b = lastBonWin(); return b >= 0 ? 'bon' + b : 'asia'; }
   return f;
@@ -2988,7 +2991,7 @@ $('vol').value = Math.round(snd.se * 100); $('vol2').value = Math.round(snd.bgm 
 $('prob').value = String(LOTTERY.prob);
 $('prob').addEventListener('change', e => {
   LOTTERY.prob = parseInt(e.target.value, 10); try { localStorage.setItem('pachi_prob', String(LOTTERY.prob)); } catch (err) {}
-  toast('台を「' + machOf().name + '」(1/' + LOTTERY.prob + '・' + machOf().rounds + 'R)に変えたよ（次の入賞から）'); updProbChip();
+  if (custom.frame === 'spec' && typeof renderStatic === 'function') renderStatic(); toast('台を「' + machOf().name + '」(1/' + LOTTERY.prob + '・' + machOf().rounds + 'R)に変えたよ（次の入賞から）'); updProbChip();
 });
 function updProbChip() { const b = $('bProb'); if (b) b.textContent = '🎰 ' + machOf().name + ' 1/' + LOTTERY.prob; }
 updProbChip();
