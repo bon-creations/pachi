@@ -1425,6 +1425,9 @@ function drawSpinScreen(c) {
   if (lcd.phase === 'result') { title = 'ハズレ…'; col = '#9aa7d8'; sz = 17; }
   c.fillStyle = col; c.font = `bold ${sz}px "Zen Maru Gothic", sans-serif`; c.fillText(title, lx + lw / 2, ly + 24);
   if (reach && P.reach !== 'normal') { c.font = 'bold 10px "Zen Maru Gothic", sans-serif'; c.fillStyle = '#ffe9a8'; c.fillText(REACHES[P.reach].name, lx + lw / 2, ly + 38); }
+  if (spin && P && P.reach && !lcd.skipped && !calm && P.M != null) {   /* 最後の決め直前の「ため」：画面のふちが暗くなって赤く脈打つ */
+    const rem = P.M - t; if (rem > 0 && rem < 0.8) { const q = 1 - rem / 0.8, vg = c.createRadialGradient(lx + lw / 2, ly + lh / 2, lh * 0.25, lx + lw / 2, ly + lh / 2, lh * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(${60 + 120 * Math.abs(Math.sin(t * 14))|0},0,20,${0.55 * q})`); c.fillStyle = vg; c.fillRect(lx, ly, lw, lh); }
+  }
   if (!spin && lcd.phase === 'idle' && !state.queue.length && performance.now() - lastAct > 25000 && !balls.length) {   // 客待ちデモ
     const dt2 = (performance.now() - lastAct) / 1000, nn = 7; c.save(); c.beginPath(); c.rect(lx, ly, lw, lh); c.clip();
     c.fillStyle = '#0a0828'; c.fillRect(lx, ly, lw, lh);
@@ -1847,6 +1850,9 @@ const PROC_GAIN = { bonus: 3.6, premium: 3.6, special: 4.4 };   // 測定：曲�
 const bgm = { timer: null, name: null, step: 0 };
 const mhz = m => 440 * Math.pow(2, (m - 69) / 12);
 let jaraT = 0;
+function sfxPayout(n) {   // 入賞したら、賞球が下皿に「ジャラッジャラッ」と出る
+  for (let i = 0; i < n; i++) setTimeout(() => { const a = jaraT; jaraT = 0; sfxJara(); }, 120 + i * 70);
+}
 function sfxJara() { const n = performance.now(); if (n - jaraT < 55) return; jaraT = n; noise(0.05, 0.1, 5500); tone(2200 + Math.random() * 900, 0.03, 'square', 0.05); }   // 玉が出る「ジャラッ」
 function sfxGi(k) { tone(300, 0.25, 'sawtooth', 0.22, 900); noise(0.2, 0.18, 1800); setTimeout(() => { tone(1200 + k * 300, 0.18, 'square', 0.2); }, 220); }   // 擬似連
 function sfxPushPrompt() { tone(880, 0.1, 'square', 0.2); tone(1320, 0.1, 'square', 0.2, 0, 0.1); }
@@ -2311,7 +2317,7 @@ function postStep(dt) {
     const b = balls[i];
     // STARTチャッカー入賞
     if (b.x > CHUCKER.x && b.x < CHUCKER.x + CHUCKER.w && b.y > CHUCKER.y && b.y < CHUCKER.y + CHUCKER.h) {
-      state.hit++; dm('hit'); state.have += PRIZE.hes; flash = calm ? 0.2 : 1; onStart(); balls.splice(i, 1); continue;
+      state.hit++; dm('hit'); state.have += PRIZE.hes; flash = calm ? 0.2 : 1; onStart(); try { sfxPayout(PRIZE.hes); } catch (e) {} balls.splice(i, 1); continue;
     }
     // 電チュー（右ヘソ）：確変・時短中だけ開く
     if (denOpen() && b.x > DEN.x && b.x < DEN.x + DEN.w && b.y > DEN.y && b.y < DEN.y + DEN.h) {
@@ -2904,7 +2910,10 @@ function angleFromPointer(e) {
   let a = Math.atan2(dx, -dy) * 180 / Math.PI; // 上が0°、時計回りが+
   a = Math.max(-135, Math.min(135, a));
   angleDeg = a; updateDial();
+  const nb = Math.round(a / 6); if (nb !== dialNotch) { dialNotch = nb; sfxNotch(); vib(5); }   // ハンドルを回すとカリカリ鳴る
 }
+let dialNotch = 0;
+function sfxNotch() { try { noise(0.012, 0.18, 4800); tone(2100 + Math.random() * 200, 0.018, 'square', 0.06, 1700); } catch (e) {} }
 dial.addEventListener('pointerdown', e => {
   e.preventDefault(); dial.setPointerCapture(e.pointerId);
   AC(); firing = true; dial.classList.add('active'); angleFromPointer(e);
