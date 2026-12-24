@@ -388,8 +388,19 @@ const WM_R = 17;
 const nails = [];
 function segDist(x, y, a, b, c, d) { const dx = c - a, dy = d - b; let t = ((x - a) * dx + (y - b) * dy) / (dx * dx + dy * dy); t = Math.max(0, Math.min(1, t)); return Math.hypot(x - (a + dx * t), y - (b + dy * t)); }
 function wmNear(x, y) { return WM.some(w => Math.hypot(x - w.x, y - w.y) < WM_R + 14); }
-(function buildNails() {
-  const sp = 34;
+/* スペックごとの台のレイアウト：釘の間隔、役物・風車の位置、右側の導き釘、ヘソまわりの開き（回転率の味つけ） */
+const LAYOUT = {
+  99:  { name: '甘デジ',       sp: 38, yaku: { x: 240, y: 350, r: 27 }, wm: [[104, 486], [348, 436]], guide: 46, rside: [[436, 350], [456, 410], [436, 470], [456, 520]], heso: 1.0 },
+  199: { name: 'ライトミドル', sp: 36, yaku: { x: 240, y: 344, r: 25 }, wm: [[112, 494], [338, 446]], guide: 42, rside: [[432, 344], [454, 394], [432, 444], [454, 500]], heso: 0.4 },
+  319: { name: 'ミドル',       sp: 34, yaku: { x: 240, y: 338, r: 24 }, wm: [[118, 500], [330, 452]], guide: 38, rside: [[430, 340], [452, 384], [430, 428], [452, 472], [430, 516]], heso: 0 },
+  399: { name: 'ハイミドル',   sp: 30, yaku: { x: 240, y: 330, r: 22 }, wm: [[132, 522], [318, 470]], guide: 32, rside: [[428, 332], [450, 372], [428, 412], [450, 452], [428, 492], [450, 532]], heso: -0.8 },
+};
+LAYOUT[10] = LAYOUT[319];
+const layoutOf = () => LAYOUT[LOTTERY.prob] || LAYOUT[319];
+function buildNails() {
+  const L = layoutOf(); Object.assign(YAKU, L.yaku); L.wm.forEach((p, i) => { WM[i].x = p[0]; WM[i].y = p[1]; });
+  nails.length = 0;
+  const sp = L.sp;
   for (let row = 0, y = 100; y <= 560; row++, y += sp) {
     const off = row % 2 ? sp / 2 : 0;
     for (let x = 84 + off; x <= W - 30; x += sp) {
@@ -403,9 +414,9 @@ function wmNear(x, y) { return WM.some(w => Math.hypot(x - w.x, y - w.y) < WM_R 
     }
   }
   // 液晶脇の導き釘
-  for (let y = 110; y < LCDP.y + LCDP.h; y += 38) nails.push({ x: 408, y });
+  for (let y = 110; y < LCDP.y + LCDP.h; y += L.guide) nails.push({ x: 408, y });
   // 右ルートの玉をはねさせる釘
-  [[430, 340], [452, 384], [430, 428], [452, 472], [430, 516]].forEach(([x, y]) => nails.push({ x, y }));
+  L.rside.forEach(([x, y]) => nails.push({ x, y }));
   // チャッカーへ導くV字の釘
   for (let i = 0; i <= 1; i++) {   // 玉が入りすぎたので、チャッカー近くの導き釘を減らした（上の2本だけ残す）
     const t = i / 4;
@@ -414,15 +425,18 @@ function wmNear(x, y) { return WM.some(w => Math.hypot(x - w.x, y - w.y) < WM_R 
   }
   // チャッカー脇のガイド釘
   nails.push({ x: CHUCKER.x - 8, y: 668 }, { x: CHUCKER.x + CHUCKER.w + 8, y: 668 });
-})();
+}
 /* 台番号と釘の個体差：台ごとに釘のクセが少しちがう（同じ台番号なら、いつも同じ。ヘソの開きで、回りやすい台・回りにくい台がある） */
 const DAI = (() => { let d = 0; try { d = +localStorage.getItem('bonutopia_dai') || 0; } catch (e) {} if (!d) { d = 1 + Math.floor(Math.random() * 888); try { localStorage.setItem('bonutopia_dai', d); } catch (e) {} } return d; })();
-const HESO = (() => {
+let HESO = 0;
+function applyDai() {
   let a = (DAI * 2654435761) >>> 0; const rnd = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  const bias = (rnd() - 0.5) * 3;   // ヘソのまわりの釘の開き（＋で広い＝回りやすい）
+  const bias = (rnd() - 0.5) * 3 + layoutOf().heso;   // ヘソのまわりの釘の開き（＋で広い＝回りやすい）。スペックごとの味つけも足す
   for (const n of nails) { n.x += (rnd() - 0.5) * 1.2; n.y += (rnd() - 0.5) * 1.2; if (n.y > 575 && n.y < 672) n.x += n.x < CHUCKER.x ? -bias : bias; }
-  return bias;
-})();
+  HESO = bias;
+}
+function relayout0() { buildNails(); applyDai(); }
+function relayout() { buildNails(); applyDai(); try { if (typeof renderStatic === 'function') renderStatic(); } catch (e) {} }
 try { document.getElementById('daiTag').textContent = ''; } catch (e) {}
 const hesoLabel = () => HESO > 0.7 ? '甘め' : HESO < -0.7 ? '辛め' : 'ふつう';
 
@@ -459,6 +473,7 @@ setTimeout(() => { try { SYMBOLS.forEach((k, i) => { for (let n = 0; n < 6; n++)
 /* ---------- 抽選設定（確率・保留数はここで管理） ---------- */
 const LOTTERY = { prob: 319, holdMax: 8, resultTime: 1.6 };
 try { const sv = parseInt(localStorage.getItem('pachi_prob'), 10); /* 1/10のテスト台はデバッグモードのときだけ */ if ([99, 199, 319, 399].includes(sv)) LOTTERY.prob = sv; } catch (e) {}
+relayout0();
 /* 台のスペック（確率ごとに「台の種類」が変わる）：確変中の確率の割り方・ラウンド数 */
 const MACH = { 10: { name: 'テスト台', div: 5, rounds: 10 }, 99: { name: '甘デジ', div: 3, rounds: 5 }, 199: { name: 'ライトミドル', div: 5, rounds: 8 }, 319: { name: 'ミドル', div: 7, rounds: 10 }, 399: { name: 'ハイミドル', div: 8, rounds: 12 } };
 const machOf = () => MACH[LOTTERY.prob] || MACH[319];
@@ -793,9 +808,9 @@ function planDirection(res) {
   const yk = Object.keys(YOKOKU).filter(k => custom.yk[k] !== false && (!YOKOKU[k].oshi || typeof bgmCfg.sel === 'number')), used = {};   // OFFにした予告は出さない（当たりやすさは変わらない）
   for (let i = 0; i < +cnt && yk.some(k => !used[k]); i++) {
     const id = wpick(yk.filter(k => !used[k]), k => YOKOKU[k][win ? 'winW' : 'loseW'] * modeW(k)); used[id] = 1;
-    const yk = { id, at: 1.4 + i * 3.2 + rnd() * 0.8, theme: 1 + Math.floor(rnd() * 2) };
-    if (id === 'scene-cutin') { const si = +wpick(SCENE_KEYS, k => SCENE_PW[+k][win ? 0 : 1]); yk.sc = si; yk.tier = SCENE_PW[si][2]; }   // 絵ごとに強さがちがう（見せ方だけ。当落は変わらない）
-    P.yokoku.push(yk);
+    const ykObj = { id, at: 1.4 + i * 3.2 + rnd() * 0.8, theme: 1 + Math.floor(rnd() * 2) };
+    if (id === 'scene-cutin') { const si = +wpick(SCENE_KEYS, k => SCENE_PW[+k][win ? 0 : 1]); ykObj.sc = si; ykObj.tier = SCENE_PW[si][2]; }   // 絵ごとに強さがちがう（見せ方だけ。当落は変わらない）
+    P.yokoku.push(ykObj);
   }
   // 激アツ・ゾーン（先読み）：保留に当たりがあるときは「ゾーン」が出やすい。見せ方だけで、当たりの結果は変えない
   { const ahead = state.queue.some(q => q && q.win);
@@ -2879,14 +2894,14 @@ const DEBUG_CODE = '8284';
   const close = () => ov.classList.remove('show');
   const apply = () => {
     const v = document.getElementById('dbgIn').value.trim(); close();
-    if (debugMode) { debugMode = false; badge.style.display = 'none'; if (LOTTERY.prob === 10) { LOTTERY.prob = 319; try { localStorage.setItem('pachi_prob', '319'); } catch (e) {} updProbChip(); } toast('デバッグモード OFF'); return; }
+    if (debugMode) { debugMode = false; badge.style.display = 'none'; if (LOTTERY.prob === 10) { LOTTERY.prob = 319; relayout(); try { localStorage.setItem('pachi_prob', '319'); } catch (e) {} updProbChip(); } toast('デバッグモード OFF'); return; }
     if (v === DEBUG_CODE) { debugMode = true; badge.style.display = 'block'; state.have = Math.max(state.have, 250); toast('デバッグモード ON：打ち放題！Bontifyの曲も全部解放'); if ($('menu').classList.contains('show')) renderMenu(); }
     else toast('番号が違うよ');
   };
   document.getElementById('dbgOk').addEventListener('click', apply);
   document.getElementById('dbgNg').addEventListener('click', close);
   document.getElementById('dbgIn').addEventListener('keydown', e => { if (e.key === 'Enter') apply(); });
-  dbgToggle = () => { if (debugMode) { debugMode = false; badge.style.display = 'none'; if (LOTTERY.prob === 10) { LOTTERY.prob = 319; try { localStorage.setItem('pachi_prob', '319'); } catch (e) {} updProbChip(); } toast('デバッグモード OFF'); if ($('menu').classList.contains('show')) renderMenu(); } else open(); };
+  dbgToggle = () => { if (debugMode) { debugMode = false; badge.style.display = 'none'; if (LOTTERY.prob === 10) { LOTTERY.prob = 319; relayout(); try { localStorage.setItem('pachi_prob', '319'); } catch (e) {} updProbChip(); } toast('デバッグモード OFF'); if ($('menu').classList.contains('show')) renderMenu(); } else open(); };
   document.getElementById('dbgTap').addEventListener('click', () => dbgToggle());
   document.getElementById('ttlDbg').addEventListener('click', () => dbgToggle());
 })();
@@ -2991,7 +3006,7 @@ $('vol').value = Math.round(snd.se * 100); $('vol2').value = Math.round(snd.bgm 
 $('prob').value = String(LOTTERY.prob);
 $('prob').addEventListener('change', e => {
   LOTTERY.prob = parseInt(e.target.value, 10); try { localStorage.setItem('pachi_prob', String(LOTTERY.prob)); } catch (err) {}
-  if (custom.frame === 'spec' && typeof renderStatic === 'function') renderStatic(); toast('台を「' + machOf().name + '」(1/' + LOTTERY.prob + '・' + machOf().rounds + 'R)に変えたよ（次の入賞から）'); updProbChip();
+  relayout(); toast('台を「' + machOf().name + '」(1/' + LOTTERY.prob + '・' + machOf().rounds + 'R)に変えたよ（次の入賞から）'); updProbChip();
 });
 function updProbChip() { const b = $('bProb'); if (b) b.textContent = '🎰 ' + machOf().name + ' 1/' + LOTTERY.prob; }
 updProbChip();
