@@ -939,6 +939,7 @@ function updateLCD(dt) {
     if (P.flower && t >= P.flower.at) once('flower', () => { if (!lcd.skipped) { sfxSuper(); bonSay('おはなばたけ！', P.chars[0] | 0); } });
     if (P.hot && t >= P.hotAt) once('hot', () => { if (!lcd.skipped) { sfxHot(); toast('激アツ！！'); } });
     for (let k = 0; k < (P.gi | 0); k++) if (t >= P.giAt[k]) once('gi' + k, () => { if (!lcd.skipped) sfxGi(k); });
+    if (P.btn && !P.btn.done && !lcd.skipped && autoFire && t >= P.btn.at) P.btn.done = true;   // 連続発射中はボタンが出ても押せないので、出さない（音だけ鳴ってボタンが無い、を防ぐ）
     if (P.btn && !P.btn.done && !lcd.skipped && t >= P.btn.at) { P.btn.done = true; vib(45); lcd.btnWait = true; lcd.btnT = 0; lcd.btnMax = 3.2; showMini(P.btn.kind); }
     P.stops.forEach((st, i) => { if (!lcd.stopped[i] && t >= st) { lcd.stopped[i] = true; if (!lcd.skipped) sfxReelStop(i, !!lcd.res.win, !!P.reach); } });
     lcd._tk = (lcd._tk || 0) + dt; if (lcd._tk > 0.12 && !lcd.skipped && !lcd.btnWait && !(lcd.stopped[0] && lcd.stopped[1] && lcd.stopped[2])) { lcd._tk = 0; sfxRoll(); }
@@ -1598,8 +1599,9 @@ function drawOshiImg(c, im, cx, bottom, h, alpha, flip) {
 function drawOshiSide() {
   const bi = oshiDecoBon(); if (bi < 0 || !staticLayer) return;
   const n = oshiPoseN(), c = ctx; c.save(); c.scale(S, S);
-  drawOshiImg(c, oshiImg(bi, 'p', n), 88, H - 6, 140, 0.55, false);       // 左：等身の全身イラスト
+  drawOshiImg(c, oshiImg(bi, 'p', n), 96, H - 6, 200, 0.55, false);       // 左：等身の全身イラスト
   drawOshiImg(c, oshiImg(bi, 's', n + 1), W - 70, H - 6, 72, 0.6, true);  // 右：デフォルメ
+  drawOshiImg(c, oshiImg(bi, 's', n + 2), LCD.x + LCD.w - 14, LCD.y + LCD.h + 70, 62, 0.97, false);   // 液晶のうしろから ひょっこり（液晶の外に出した）
   c.restore();
 }
 function drawOshiLcd(c) {
@@ -1609,7 +1611,7 @@ function drawOshiLcd(c) {
 function drawLCD(c) {
   c.save(); c.textAlign = 'center'; c.textBaseline = 'middle';
   c.save(); roundRect(c, LCD.x, LCD.y, LCD.w, LCD.h, 10); c.clip();
-  if (lcd.phase === 'intro' || lcd.phase === 'rounds' || lcd.phase === 'finish') drawBonusScreen(c); else { drawSpinScreen(c); try { drawOshiLcd(c); } catch (e) {} }
+  if (lcd.phase === 'intro' || lcd.phase === 'rounds' || lcd.phase === 'finish') drawBonusScreen(c); else { drawSpinScreen(c);  }
   // 保留ランプ
   c.fillStyle = '#d8ccff'; c.font = '11px "Hachi Maru Pop", sans-serif'; c.fillText('保留', LCD.x + 46, LCD.y + LCD.h - 12);
   for (let i = 0; i < LOTTERY.holdMax; i++) {
