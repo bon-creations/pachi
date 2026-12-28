@@ -619,7 +619,7 @@ function gachaRoll(kind) {
   return ids[ids.length - 1];
 }
 const partOwned = key => Object.keys(PARTS).some(id => PARTS[id].key === key && (G.gacha.cards[id] || 0) > 0);
-let custom = { mode: 'auto', deco: 'on', frame: 'asia', hold: 'dot', fx: 'none', ykChar: 'auto', yk: {}, lcd: 'none', board: 'none', sym: 'normal', ball: 'silver', nail: 'gold', ui: 'gold', reach: 'none', art: 'new', oshiDeco: 'on', ethcol: 'off', bfx: 'none', bg: 'none', se: 'normal', hall: 'on', heart: 'on', voice: 'on', sub: 'on', toolsOff: {}, lastTab: 'look' };
+let custom = { mode: 'auto', deco: 'on', frame: 'asia', hold: 'dot', fx: 'none', ykChar: 'auto', yk: {}, lcd: 'none', board: 'none', sym: 'normal', ball: 'silver', nail: 'gold', ui: 'gold', reach: 'none', art: 'new', oshiDeco: 'on', ethcol: 'off', bfx: 'none', bg: 'none', se: 'normal', hall: 'on', heart: 'on', voice: 'on', sub: 'on', toolsOff: {}, lastTab: 'look', ykHit: 'mid', ykFreq: 'normal' };
 try { const sv = JSON.parse(localStorage.getItem('bonutopia_custom') || 'null'); if (sv && typeof sv === 'object') custom = Object.assign(custom, sv); } catch (e) {}
 if (!['wa', 'india', 'mexico', 'celtic', 'andes', 'asia', 'africa', 'mideast', 'bon0', 'bon1', 'bon2', 'bon3', 'bon4', 'bon5', 'bon6', 'oshi', 'last', 'spec'].includes(custom.frame)) custom.frame = 'asia';
 try { if (custom.frame === 'asia' && !localStorage.getItem('pachi_specFrame')) { custom.frame = 'spec'; localStorage.setItem('pachi_specFrame', '1'); } } catch (e) {}   // 初回だけ、スペックに合わせる枠に切りかえ（あとで自分で選びなおせる）   // 以前の枠（金・リボンなど）は、アジア風に切り替え
@@ -804,10 +804,14 @@ function planDirection(res) {
   P.erase = rnd() < 0.2 ? { at: 1.5, list: [0, 1, 2, 3, 4, 5, 6].filter(i => i !== P.sym[0] && i !== P.sym[2]).sort(() => rnd() - 0.5).slice(0, 3 + Math.floor(rnd() * 2)) } : null;   // ボンが図柄を消していく
   P.freeze = (win && !P.premium && rnd() < 0.04 && (!P.reach || P.R > 5.2)) ? { at: 0.9 } : null;   // フリーズ（出たら大当たり濃厚・全回転）
   // 予告
-  const cnt = wpick(['0', '1', '2'], k => DIR_CFG.yokokuCount[win ? 'win' : 'lose'][+k]);
+  P.temple = MODE.k === 'kaku' && MODE.left > KAKU_SPINS - 20;   // ST前半20回転は「ボン神殿ゾーン」（見た目だけ。予告が出やすい）
+  const ykw = ({ few: [1.8, 1, 0.4], many: [0.5, 1, 1.9] })[custom.ykFreq] || [1, 1, 1];   // My海カスタム風：予告の頻度（当たりやすさは変わらない）
+  let cntN = +wpick(['0', '1', '2'], k => DIR_CFG.yokokuCount[win ? 'win' : 'lose'][+k] * ykw[+k]);
+  if (P.temple && cntN < 2 && rnd() < 0.45) cntN++;
+  const hitF = k => k !== 'school' ? 1 : custom.ykHit === 'high' ? (win ? 1.7 : 0.4) : custom.ykHit === 'low' ? (win ? 0.55 : 2.4) : 1;   // ボン魚群の期待度（見せ方だけ）
   const yk = Object.keys(YOKOKU).filter(k => custom.yk[k] !== false && (!YOKOKU[k].oshi || typeof bgmCfg.sel === 'number')), used = {};   // OFFにした予告は出さない（当たりやすさは変わらない）
-  for (let i = 0; i < +cnt && yk.some(k => !used[k]); i++) {
-    const id = wpick(yk.filter(k => !used[k]), k => YOKOKU[k][win ? 'winW' : 'loseW'] * modeW(k)); used[id] = 1;
+  for (let i = 0; i < cntN && yk.some(k => !used[k]); i++) {
+    const id = wpick(yk.filter(k => !used[k]), k => YOKOKU[k][win ? 'winW' : 'loseW'] * modeW(k) * hitF(k)); used[id] = 1;
     const ykObj = { id, at: 1.4 + i * 3.2 + rnd() * 0.8, theme: 1 + Math.floor(rnd() * 2) };
     if (id === 'scene-cutin') { const si = +wpick(SCENE_KEYS, k => SCENE_PW[+k][win ? 0 : 1]); ykObj.sc = si; ykObj.tier = SCENE_PW[si][2]; }   // 絵ごとに強さがちがう（見せ方だけ。当落は変わらない）
     P.yokoku.push(ykObj);
@@ -818,9 +822,12 @@ function planDirection(res) {
     P.hot = win ? rnd() < 0.3 : rnd() < 0.025;
     if (P.hot && (!P.reach || REACHES[P.reach].tier < 2)) { P.reach = win ? 'coop' : 'coop'; const L = 7.2 + rnd() * 1.0, R = L + 1.5; P.R = R; P.M = R + REACHES[P.reach].dur; P.stops = [L, P.M, R]; if (!win) { const ri = () => Math.floor(rnd() * n); const a = ri(); let b; do { b = ri(); } while (b === a); P.sym = [a, b, a]; } }
     P.hotAt = P.R < 90 ? Math.max(1.2, P.R - 1.4) : 4.5; }
+  P.dark = null;   // 図柄消灯→ボンパールゾーン：消灯のあとテンパイすれば大当たり濃厚（ハズレのときはテンパイしないまま終わる）
+  if (P.reach && win && P.R < 90 && P.R > 4.4 && !P.hot && rnd() < 0.10) P.dark = { at: Math.max(0.8, P.R - 3.4), len: 3.0 };
+  else if (!win && !P.reach && rnd() < 0.02) P.dark = { at: 1.4, len: 3.0 };
   P.tier = Math.max(P.reach ? REACHES[P.reach].tier : 0, P.hot ? 3 : 0, ...P.yokoku.map(y => (y.tier != null ? y.tier : YOKOKU[y.id].tier)), P.premium ? 4 : 0);
   // 先告知：変動の頭で「ボーナス確定！」と光って、すぐ止まる（当たりのときだけ。ST中は出やすい）
-  if (win && !P.premium && !P.freeze && Math.random() < (MODE.k === 'kaku' ? 0.12 : 0.05)) { P.pre = { at: 0.25 }; P.reach = null; P.up = null; P.btn = null; P.yokoku = []; P.hot = false; P.zone = false; P.petal = null; P.ret = null; P.flower = null; P.shadow = null; P.erase = null; P.gi = 0; P.R = 99; P.stops = [2.0, 2.7, 3.4]; P.M = 3.4; P.sym = [res.symIdx, res.symIdx, res.symIdx]; P.tier = 4; }
+  if (win && !P.premium && !P.freeze && Math.random() < (MODE.k === 'kaku' ? 0.12 : 0.05)) { P.pre = { at: 0.25, pearl: Math.random() < 0.6 }; P.dark = null; P.reach = null; P.up = null; P.btn = null; P.yokoku = []; P.hot = false; P.zone = false; P.petal = null; P.ret = null; P.flower = null; P.shadow = null; P.erase = null; P.gi = 0; P.R = 99; P.stops = [2.0, 2.7, 3.4]; P.M = 3.4; P.sym = [res.symIdx, res.symIdx, res.symIdx]; P.tier = 4; }
   return P;
 }
 
@@ -885,7 +892,7 @@ function startRounds(round, gained, premium, sym) {
   if (!round || round <= 1) BONUS.rounds = machOf().rounds;
   if (typeof sym === 'number') bonus.sym = sym; MODE.k = 'bonus'; MODE.left = 0;
   lcd.phase = 'rounds'; lcd.t = 0; bonus.round = round || 1; bonus.gained = gained || 0; bonus.premium = !!premium;
-  bonus.v = (round || 1) >= BONUS.rounds;   // 最終ラウンドから再開したときは、Vは入ったことにする
+  bonus.goldV = false; bonus.v = (round || 1) >= BONUS.rounds;   // 最終ラウンドから再開したときは、Vは入ったことにする
   bonus.open = false; bonus.gapT = 0; openRound(); bgmPlay(themeName());
   toast('右打ち！ 「右打ち」ボタンでハンドルを右に固定しよう');
 }
@@ -913,6 +920,9 @@ function updateLCD(dt) {
     if (P.chain && t >= P.chain.at) once('chain', () => { if (lcd.skipped) return; const ch = P.chain; if (ch.last) { ch.fake ? sfxLose() : sfxSuper(); } else { [660, 784, 988].slice(0, ch.step + 1).forEach((f, i) => tone(f, 0.14, 'triangle', 0.26, 0, i * 0.08)); } glossHint('先読み', 2500); });
     if (P.pre && t >= P.pre.at) once('pre', () => { if (!lcd.skipped) { sfxNiji(); toast('ボーナス確定！！'); } });
     if (P.lastST && t >= 0.2) once('lastst', () => { if (!lcd.skipped) { try { sfxHeart(1); sfxHeart(1); } catch (e) {} if (P.lastST === 1) toast('ST ラスト1回転！！'); } });
+    if (P.dark && t >= P.dark.at) once('dark', () => { if (!lcd.skipped) { sfxZone(); glossHint('ボンパールゾーン', 1600); } });
+    if (P.dark && t >= P.dark.at + P.dark.len - 0.3) once('dark2', () => { if (!lcd.skipped && P.reach) sfxChance(); });
+    if (P.pre && P.pre.pearl && t >= P.pre.at + 1.2) once('pearl2', () => { if (!lcd.skipped) { try { sfxSuper(); } catch (e) {} } });
     if (P.zone && t >= 0.4) once('zone', () => { if (!lcd.skipped) sfxZone(); });
     if (P.petal && t >= 0.2) once('petal', () => { if (!lcd.skipped && P.petal.col === 'pink') sfxChance(); });
     if (P.flower && t >= P.flower.at) once('flower', () => { if (!lcd.skipped) { sfxSuper(); bonSay('おはなばたけ！', P.chars[0] | 0); } });
@@ -1331,7 +1341,13 @@ function drawExtras(c, P, t, lx, ly, lw, lh) {
   // 先告知（ボーナス確定！）
   if (P.pre && t > P.pre.at && t < P.pre.at + 2.4) {
     const u = t - P.pre.at; c.save(); const g = c.createLinearGradient(lx, ly, lx + lw, ly + lh); ['#ff4d4d', '#ffd24d', '#4dff88', '#4da3ff', '#c77dff'].forEach((col, i) => g.addColorStop(i / 4, col));
-    c.globalAlpha = 0.28 + 0.22 * Math.sin(u * 18); c.fillStyle = g; c.fillRect(lx, ly, lw, lh); c.globalAlpha = Math.min(1, u * 4); outText(c, 'ボーナス確定！！', lx + lw / 2, ly + lh / 2, 22, '#fff'); c.restore();
+    c.globalAlpha = 0.28 + 0.22 * Math.sin(u * 18); c.fillStyle = g; c.fillRect(lx, ly, lw, lh); c.globalAlpha = Math.min(1, u * 4); outText(c, P.pre.pearl ? 'パールフラッシュ！！' : 'ボーナス確定！！', lx + lw / 2, ly + lh / 2, P.pre.pearl ? 20 : 22, '#fff'); c.restore();
+    if (P.pre.pearl) {   // 画面の上の「パール」が光って、そのまま落ちてくる（一発告知）
+      const px = lx + lw / 2, drop = Math.max(0, u - 1.2), py = ly + 26 + drop * drop * 70;
+      c.save(); for (let r = 0; r < 3; r++) { const k = ((u * 1.6 + r / 3) % 1); c.globalAlpha = (1 - k) * 0.6; c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.arc(px, py, 14 + k * 70, 0, 7); c.stroke(); }
+      c.globalAlpha = 1; const pg = c.createRadialGradient(px - 5, py - 5, 2, px, py, 17); pg.addColorStop(0, '#fff'); pg.addColorStop(0.5, '#ffe9fb'); pg.addColorStop(1, '#b98cff');
+      c.shadowColor = '#fff'; c.shadowBlur = 24 + 12 * Math.sin(u * 20); c.fillStyle = pg; c.beginPath(); c.arc(px, py, 17, 0, 7); c.fill(); c.restore();
+    }
   }
   // ST終盤（あと5回転から）：赤くふちが脈うつ
   if (P.lastST) { const pulse = 0.5 + 0.5 * Math.sin(t * (P.lastST === 1 ? 9 : 5)); c.save(); c.strokeStyle = `rgba(255,40,70,${0.35 + 0.5 * pulse})`; c.lineWidth = P.lastST === 1 ? 6 : 3.5; c.strokeRect(lx + 2, ly + 2, lw - 4, lh - 4); c.restore(); outText(c, P.lastST === 1 ? 'LAST ST！' : `ST あと${P.lastST}回転`, lx + lw / 2, ly + lh - 10, 12, '#ffd0d8'); }
@@ -1388,6 +1404,17 @@ function drawExtras(c, P, t, lx, ly, lw, lh) {
     }
     c.restore();
   }
+  // 図柄消灯→ボンパールゾーン
+  if (P.dark && t >= P.dark.at && t < P.dark.at + P.dark.len) {
+    const u = t - P.dark.at, Ld = P.dark.len, a = Math.min(1, u / 0.5) * Math.min(1, (Ld - u) / 0.6);
+    c.save(); c.fillStyle = `rgba(6,2,22,${0.9 * a})`; c.fillRect(lx, ly, lw, lh); c.globalAlpha = a;
+    for (let i = 0; i < 10; i++) { const x = lx + lw / 2 + Math.cos(u * 1.2 + i * 0.7) * (30 + i * 13), y = ly + lh / 2 + Math.sin(u * 1.6 + i * 1.1) * (24 + i * 9), g = c.createRadialGradient(x, y, 0, x, y, 12); g.addColorStop(0, '#fff'); g.addColorStop(0.4, 'rgba(210,170,255,.8)'); g.addColorStop(1, 'rgba(150,90,255,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, 12, 0, 7); c.fill(); }
+    outText(c, 'ボンパールゾーン', lx + lw / 2, ly + 64, 19, '#efe0ff', '#3b1c6e'); outText(c, 'テンパイすれば……！', lx + lw / 2, ly + lh - 46, 13, '#fff'); c.restore();
+  }
+  // ST前半20回転：ボン神殿ゾーン／金ラッシュ中：金のふち
+  if (P.temple && MODE.k === 'kaku') { c.save(); const g = c.createRadialGradient(lx + lw / 2, ly + lh / 2, lh * 0.25, lx + lw / 2, ly + lh / 2, lh * 0.8); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(70,20,120,.42)'); c.fillStyle = g; c.fillRect(lx, ly, lw, lh);
+    c.strokeStyle = `rgba(255,214,120,${0.45 + 0.25 * Math.sin(t * 3)})`; c.lineWidth = 2; c.strokeRect(lx + 3, ly + 3, lw - 6, lh - 6); outText(c, 'ボン神殿ゾーン', lx + lw / 2, ly + 14, 11, '#ffe9a8', '#4b2380'); c.restore(); }
+  if (MODE.k === 'kaku' && MODE.gold) { c.save(); const g = c.createLinearGradient(lx, ly, lx, ly + lh); g.addColorStop(0, 'rgba(255,200,60,.22)'); g.addColorStop(1, 'rgba(255,160,20,.10)'); c.fillStyle = g; c.fillRect(lx, ly, lw, lh); c.strokeStyle = `rgba(255,224,110,${0.7 + 0.3 * Math.sin(t * 5)})`; c.lineWidth = 3; c.strokeRect(lx + 2, ly + 2, lw - 4, lh - 4); outText(c, 'GOLD BONラッシュ', lx + lw / 2, ly + lh - 12, 12, '#fff3b0', '#8a5a00'); c.restore(); }
   // 花畑（大当たり濃厚）
   if (P.flower && t >= P.flower.at && t < P.flower.at + 2.4) {
     const el = t - P.flower.at, a = Math.min(1, el / 0.3) * Math.min(1, (P.flower.at + 2.4 - t) / 0.5), cols = ['#ff5a5a', '#ffb02e', '#ffe45a', '#5ad87a', '#5aa8ff', '#b07cff', '#ff7aa8'];
@@ -1522,7 +1549,7 @@ function drawBonusScreen(c) {
     if (bonus.open && bonus.timer < 0.9) { const k = 1 - bonus.timer / 0.9; c.save(); c.globalAlpha = k; outText(c, `ROUND ${bonus.round}  START!`, mx, ly + 160, 20 + (1 - k) * 8, '#fff'); c.restore(); }
   }
   if (bonus.round >= BONUS.rounds && bonus.open && bonus.timer < 1.6) { c.save(); c.globalAlpha = Math.min(1, (1.6 - bonus.timer) * 1.4); outText(c, 'LAST ROUND!!', mx, ly + 100, 22, '#ffd86b'); c.restore(); }
-  if (vBurstAt && performance.now() - vBurstAt < 1400) { const k = 1 - (performance.now() - vBurstAt) / 1400; c.save(); c.fillStyle = `rgba(255,255,200,${k * 0.5})`; c.fillRect(LCD.x, LCD.y, LCD.w, LCD.h); c.globalAlpha = Math.min(1, k * 2); outText(c, 'V入賞！！', mx, ly + 60 + (1 - k) * -10, 34 + (1 - k) * 10, '#8fffa8'); c.restore(); }
+  if (vBurstAt && performance.now() - vBurstAt < 1400) { const k = 1 - (performance.now() - vBurstAt) / 1400; c.save(); c.fillStyle = bonus.goldV ? `rgba(255,214,80,${k * 0.6})` : `rgba(255,255,200,${k * 0.5})`; c.fillRect(LCD.x, LCD.y, LCD.w, LCD.h); c.globalAlpha = Math.min(1, k * 2); outText(c, bonus.goldV ? 'GOLD V入賞！！' : 'V入賞！！', mx, ly + 60 + (1 - k) * -10, 34 + (1 - k) * 10, bonus.goldV ? '#ffe36b' : '#8fffa8'); c.restore(); }
   if (bonus.round >= BONUS.rounds && KAKU_SYMS.has(bonus.sym)) outText(c, bonus.v ? 'V入賞！ 確変ゲット！' : '▶ 右のVに入れると確変！', mx, ly + 140, 15, bonus.v ? '#8fffa8' : '#ffd86b');
 }
 /* 推しボンの飾り：台の横（等身の全身イラスト＋デフォルメ）と、液晶の隅（デフォルメ）。予告が出るたびにポーズが変わる */
@@ -2346,7 +2373,7 @@ function postStep(dt) {
     // 袖入賞口
     { let got = false; for (const sd of SODE) if (b.x > sd.x && b.x < sd.x + sd.w && b.y > sd.y && b.y < sd.y + sd.h) { got = true; break; } if (got) { state.have += PRIZE.sode; sfxJara(); balls.splice(i, 1); continue; } }
     // アタッカー（大当たり中のみ）
-    if (attOpen() && b.y > ATT.y && b.y < ATT.y + ATT.h && b.x > ATT.x && b.x < ATT.x + ATT.w) { if (bonus.round >= BONUS.rounds && b.x > ATT.x + ATT.w - 24 && !bonus.v) { bonus.v = true; glossHint('V入賞', 1800); vBurstAt = performance.now(); sfxSuper(); if (KAKU_SYMS.has(bonus.sym)) toast('V入賞！ 確変ゲット！'); } catchBall(); balls.splice(i, 1); continue; }
+    if (attOpen() && b.y > ATT.y && b.y < ATT.y + ATT.h && b.x > ATT.x && b.x < ATT.x + ATT.w) { if (bonus.round >= BONUS.rounds && b.x > ATT.x + ATT.w - 24 && !bonus.v) { bonus.v = true; bonus.goldV = KAKU_SYMS.has(bonus.sym) && Math.random() < 0.2; glossHint('V入賞', 1800); vBurstAt = performance.now(); sfxSuper(); if (bonus.goldV) toast('V入賞！ 金に光った！ GOLD BONラッシュ！'); else if (KAKU_SYMS.has(bonus.sym)) toast('V入賞！ 確変ゲット！'); } catchBall(); balls.splice(i, 1); continue; }
     // 盤面の外
     if (b.y > H + 12) { state.out++; sfxOut(); balls.splice(i, 1); continue; }
     // 引っかかり対策
@@ -3108,7 +3135,7 @@ function endBonusMode() {   // 10ラウンド終了：図柄で確変／時短�
   try { const h = G.hist && G.hist[G.hist.length - 1]; if (h) { h.g = bonus.gained | 0; h.k = kakuOK ? 'kaku' : 'jitan'; } } catch (e) {}
   if (KAKU_SYMS.has(bonus.sym) && !bonus.v) toast('Vに入らなかった……時短になるよ');
   if (kakuOK && Math.random() < 0.2) { MODE.k = 'normal'; MODE.left = 0; MODE.hid = KAKU_SPINS; MODE.hb = false; G.rec.kaku++; setSide('L'); toast('通常に戻ったよ。左打ちに戻そう（ハンドルを左へ）'); return; }   // 潜伏確変：見た目は通常だが、じつは確変の確率
-  if (kakuOK) { glossHint('確変', 2500); glossHint('右打ち', 8500); MODE.k = 'kaku'; MODE.left = KAKU_SPINS; G.rec.kaku++; dm('kaku'); dexMark('sp', 'kaku'); toast(`確変 ${KAKU_SPINS}回転！右打ちで電チューを狙え！`); }
+  if (kakuOK) { glossHint('確変', 2500); glossHint('右打ち', 8500); MODE.k = 'kaku'; MODE.left = KAKU_SPINS; MODE.gold = !!bonus.goldV; G.rec.kaku++; dm('kaku'); dexMark('sp', 'kaku'); toast(`確変 ${KAKU_SPINS}回転！右打ちで電チューを狙え！`); }
   else { glossHint('時短', 2500); MODE.k = 'jitan'; MODE.left = JITAN_SPINS; G.rec.jitan++; dexMark('sp', 'jitan'); toast(`時短 ${JITAN_SPINS}回転！右打ちで電チューを狙え！`); }
   setSide('R');
 }
@@ -4733,6 +4760,10 @@ function openCustom(tab) {
     h += '</div><div class="bgmh">予告に出るボンちゃん（図鑑で解放したキャラだけ選べるよ）</div><div class="bgmsel" style="grid-template-columns:repeat(2,1fr)">';
     h += opt('ykc', 'auto', custom.ykChar === 'auto', 'おまかせ', 'ランダム', false);
     for (let i = 0; i < 7; i++) h += opt('ykc', i, custom.ykChar === i, SYMBOL_NAMES[i], '', !bonOpen(i));
+    h += '</div><div class="bgmh">ボン魚群の期待度（My海カスタム風）</div><div class="bgmsel" style="grid-template-columns:repeat(3,1fr)">';
+    h += opt('ykh', 'low', custom.ykHit === 'low', 'ひかえめ', 'ハズレでも出やすい', false) + opt('ykh', 'mid', (custom.ykHit || 'mid') === 'mid', 'ふつう', '', false) + opt('ykh', 'high', custom.ykHit === 'high', '熱め', '出たらアツい', false);
+    h += '</div><div class="bgmh">予告が出る頻度（My海カスタム風）</div><div class="bgmsel" style="grid-template-columns:repeat(3,1fr)">';
+    h += opt('ykf', 'few', custom.ykFreq === 'few', 'すくなめ', '', false) + opt('ykf', 'normal', (custom.ykFreq || 'normal') === 'normal', 'ふつう', '', false) + opt('ykf', 'many', custom.ykFreq === 'many', 'おおめ', '', false);
     h += '</div><div class="bgmh">出す予告を選ぶ（ONの予告だけが出るよ）</div><div class="bgmsel" style="grid-template-columns:repeat(2,1fr)">';
     Object.keys(YOKOKU).forEach(k => { const on = custom.yk[k] !== false; h += `<button data-yk="${k}" class="${on ? 'on' : ''}">${YOKOKU[k].name}<small>${on ? 'ON' : 'OFF'}</small></button>`; });
     h += '</div><div style="font-size:11px;color:#8a6a30;margin-top:6px;line-height:1.5">※ 予告をOFFにしても、当たりやすさ（確率）は変わらないよ。見せ方が変わるだけ。<br>全部OFFにすると予告なしで回るよ。</div><button id="ykAll" style="flex:none;width:100%;margin-top:6px;min-height:34px">全部ONに戻す</button>';
@@ -4793,6 +4824,8 @@ function openCustom(tab) {
   });
   box.querySelectorAll('[data-fx]').forEach(b => b.onclick = () => { custom.fx = b.dataset.fx; saveCustom(); again(); });
   box.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { custom.mode = b.dataset.mode; saveCustom(); again(); });
+  box.querySelectorAll('[data-ykh]').forEach(b => b.onclick = () => { custom.ykHit = b.dataset.ykh; saveCustom(); again(); });
+  box.querySelectorAll('[data-ykf]').forEach(b => b.onclick = () => { custom.ykFreq = b.dataset.ykf; saveCustom(); again(); });
   box.querySelectorAll('[data-ykc]').forEach(b => b.onclick = () => { custom.ykChar = b.dataset.ykc === 'auto' ? 'auto' : +b.dataset.ykc; saveCustom(); again(); });
   box.querySelectorAll('[data-yk]').forEach(b => b.onclick = () => { const k = b.dataset.yk; custom.yk[k] = custom.yk[k] === false; saveCustom(); again(); });
   const ya = $('ykAll'); if (ya) ya.onclick = () => { custom.yk = {}; saveCustom(); again(); };
