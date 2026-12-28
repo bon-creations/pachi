@@ -1073,7 +1073,7 @@ function stkPick(k, win, seed) {
 [0, 1, 2, 3, 4, 5, 6, 'g'].forEach(k => stkImgs('cut', k));   // 先に読み込んでおく
 [0, 1, 2, 3, 4, 5, 6].forEach(k => stkImgs('face', k));
 /* 演出で出てくる絵（新スタンプ）。face＝文字なしの上半身、full＝文字つきの全身スタンプ */
-function stkFace(bi, n) { const Z = STKSYM[bi | 0]; if (Z && Z.complete && Z.naturalWidth) return Z; const L = stkImgs('face', bi).filter(im => im.complete && im.naturalWidth); return L.length ? L[((n | 0) % L.length + L.length) % L.length] : null; }
+function stkFace(bi, n) { const Z = (bi | 0) === 2 ? null : STKSYM[bi | 0]; if (Z && Z.complete && Z.naturalWidth) return Z; const L = stkImgs('face', bi).filter(im => im.complete && im.naturalWidth); return L.length ? L[((n | 0) % L.length + L.length) % L.length] : null; }
 function stkFull(bi, n) { const L = [...stkImgs('cut', bi), ...stkImgs('face', bi)].filter(im => im.complete && im.naturalWidth && im._m !== 'c'), A = L.length ? L : [...stkImgs('cut', bi), ...stkImgs('face', bi)].filter(im => im.complete && im.naturalWidth); return A.length ? A[((n | 0) % A.length + A.length) % A.length] : null; }
 function drawStk(c, im, cx, bottom, h, alpha, rot) {
   if (!im) return; const w = h * im.naturalWidth / im.naturalHeight;
