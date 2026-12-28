@@ -922,9 +922,10 @@ function updateLCD(dt) {
     if (P.pre && t >= P.pre.at) once('pre', () => { if (!lcd.skipped) { sfxNiji(); toast('ボーナス確定！！'); } });
     if (P.lastST && t >= 0.2) once('lastst', () => { if (!lcd.skipped) { try { sfxHeart(1); sfxHeart(1); } catch (e) {} if (P.lastST === 1) toast('ST ラスト1回転！！'); } });
     if (P.kage && t >= P.kage.at) once('kage', () => { if (!lcd.skipped) { P.kage.big ? sfxChance() : tone(520, 0.1, 'triangle'); } });
+    if (P.temple && MODE.k === 'kaku') once('tmpl', () => { glossHint('ボン遺跡ゾーン', 2500); });
     if (P.dark && t >= P.dark.at) once('dark', () => { if (!lcd.skipped) { sfxZone(); glossHint('ぷるぷるゾーン', 1600); } });
     if (P.dark && t >= P.dark.at + P.dark.len - 0.3) once('dark2', () => { if (!lcd.skipped && P.reach) sfxChance(); });
-    if (P.pre && P.pre.pearl && t >= P.pre.at + 1.2) once('pearl2', () => { if (!lcd.skipped) { try { sfxSuper(); } catch (e) {} } });
+    if (P.pre && P.pre.pearl && t >= P.pre.at + 1.2) once('pearl2', () => { if (!lcd.skipped) { try { sfxSuper(); } catch (e) {} glossHint('ボーン！フラッシュ', 1600); } });
     if (P.zone && t >= 0.4) once('zone', () => { if (!lcd.skipped) sfxZone(); });
     if (P.petal && t >= 0.2) once('petal', () => { if (!lcd.skipped && P.petal.col === 'pink') sfxChance(); });
     if (P.flower && t >= P.flower.at) once('flower', () => { if (!lcd.skipped) { sfxSuper(); bonSay('おはなばたけ！', P.chars[0] | 0); } });
@@ -1417,6 +1418,10 @@ function drawExtras(c, P, t, lx, ly, lw, lh) {
     const u = t - P.dark.at, Ld = P.dark.len, a = Math.min(1, u / 0.5) * Math.min(1, (Ld - u) / 0.6);
     c.save(); c.fillStyle = `rgba(6,2,22,${0.9 * a})`; c.fillRect(lx, ly, lw, lh); c.globalAlpha = a;
     for (let i = 0; i < 10; i++) { const x = lx + lw / 2 + Math.cos(u * 1.2 + i * 0.7) * (30 + i * 13), y = ly + lh / 2 + Math.sin(u * 1.6 + i * 1.1) * (24 + i * 9), g = c.createRadialGradient(x, y, 0, x, y, 12); g.addColorStop(0, '#fff'); g.addColorStop(0.4, 'rgba(210,170,255,.8)'); g.addColorStop(1, 'rgba(150,90,255,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, 12, 0, 7); c.fill(); }
+    const ru = (u - (Ld - 1.7)) / 1.1;   // 終わりぎわ：暗闇からボンがせり上がってくる（目だけ光る）
+    if (ru > 0) { const e = Math.min(1, ru), sw = silOf(Math.max(0, SYM_DEFS.findIndex(d => d.kind === 'bon' && d.bon === (P.chars[0] | 0)))), W = 120 + 40 * e, H = 146 + 48 * e, x = lx + lw / 2 - W / 2, y = ly + lh - H * (0.35 + 0.65 * e) + 8;
+      c.globalAlpha = a * 0.95; c.shadowColor = 'rgba(190,140,255,.95)'; c.shadowBlur = 22; c.drawImage(sw, x, y, W, H); c.drawImage(sw, x, y, W, H); c.shadowBlur = 0; c.globalAlpha = a * Math.min(1, ru * 1.6);
+      [-1, 1].forEach(d => { const ex = x + W / 2 + d * W * 0.17, ey = y + H * 0.42, g = c.createRadialGradient(ex, ey, 0, ex, ey, 14); g.addColorStop(0, '#fff'); g.addColorStop(0.35, 'rgba(255,240,150,.9)'); g.addColorStop(1, 'rgba(255,200,60,0)'); c.fillStyle = g; c.beginPath(); c.arc(ex, ey, 14, 0, 7); c.fill(); }); c.globalAlpha = a; }
     outText(c, 'ぷるぷるゾーン', lx + lw / 2, ly + 64, 19, '#efe0ff', '#3b1c6e'); outText(c, 'テンパイすれば……！', lx + lw / 2, ly + lh - 46, 13, '#fff'); c.restore();
   }
   // ST前半20回転：ボン遺跡ゾーン／金ラッシュ中：金のふち
@@ -2381,7 +2386,7 @@ function postStep(dt) {
     // 袖入賞口
     { let got = false; for (const sd of SODE) if (b.x > sd.x && b.x < sd.x + sd.w && b.y > sd.y && b.y < sd.y + sd.h) { got = true; break; } if (got) { state.have += PRIZE.sode; sfxJara(); balls.splice(i, 1); continue; } }
     // アタッカー（大当たり中のみ）
-    if (attOpen() && b.y > ATT.y && b.y < ATT.y + ATT.h && b.x > ATT.x && b.x < ATT.x + ATT.w) { if (bonus.round >= BONUS.rounds && b.x > ATT.x + ATT.w - 24 && !bonus.v) { bonus.v = true; bonus.goldV = KAKU_SYMS.has(bonus.sym) && Math.random() < 0.2; glossHint('V入賞', 1800); vBurstAt = performance.now(); sfxSuper(); if (bonus.goldV) toast('V入賞！ 金のボンが光った！ 黄金ボンラッシュ！'); else if (KAKU_SYMS.has(bonus.sym)) toast('V入賞！ 確変ゲット！'); } catchBall(); balls.splice(i, 1); continue; }
+    if (attOpen() && b.y > ATT.y && b.y < ATT.y + ATT.h && b.x > ATT.x && b.x < ATT.x + ATT.w) { if (bonus.round >= BONUS.rounds && b.x > ATT.x + ATT.w - 24 && !bonus.v) { bonus.v = true; bonus.goldV = KAKU_SYMS.has(bonus.sym) && Math.random() < 0.2; glossHint('V入賞', 1800); vBurstAt = performance.now(); sfxSuper(); if (bonus.goldV) { toast('V入賞！ 金のボンが光った！ 黄金ボンラッシュ！'); glossHint('黄金ボンラッシュ', 3000); setTimeout(() => { try { if (bonus.goldV && inBonus()) bgmPlay('golden'); } catch (e) {} }, 1300); } else if (KAKU_SYMS.has(bonus.sym)) toast('V入賞！ 確変ゲット！'); } catchBall(); balls.splice(i, 1); continue; }
     // 盤面の外
     if (b.y > H + 12) { state.out++; sfxOut(); balls.splice(i, 1); continue; }
     // 引っかかり対策
@@ -3636,6 +3641,10 @@ const GLOSS = [
   ['電チュー', 'でんちゅー', '当たり後', '右側にある、電気で開く入賞口。確変・時短のあいだは、よく開いて、玉が入りやすくなるのだ。', '右打ちのときは、ここを狙うのだ。'],
   ['ラウンド', 'らうんど', '当たり後', '大当たりの中の「1回のチャンス」のこと。アタッカーという大きな入口が開いて、玉をたくさん入れられるのだ。', 'このゲームは、1回の大当たりで{rounds}ラウンドなのだ。'],
   ['アタッカー', 'あたっかー', '当たり後', '大当たり中に開く、大きな入賞口なのだ。ここに玉が入ると、たくさん賞球がもらえるぞ。', '右打ちで狙うのだ。'],
+  ['ボーン！フラッシュ', 'ぼーんふらっしゅ', '演出', '変動のはじまりに、画面がパッと光る予告なのだ。光ったら、当たりのチャンスなのだ。', '元ネタ：「大海物語5ブラック」の一発告知「パールフラッシュ」。ボン風に名前をかえたのだ。'],
+  ['ぷるぷるゾーン', 'ぷるぷるぞーん', '演出', '図柄がぜんぶ消えて、画面が暗くなる演出なのだ。このあとテンパイしたら、当たり濃厚なのだ。', '元ネタ：「大海物語5ブラック」の図柄消灯からのゾーン突入演出なのだ。'],
+  ['ボン遺跡ゾーン', 'ぼんいせきぞーん', '演出', '確変の前半20回転だけ入る、特別なゾーンなのだ。予告がいつもより出やすいぞ。', '元ネタ：「大海物語5ブラック」のST前半の専用ゾーンなのだ。'],
+  ['黄金ボンラッシュ', 'おうごんぼんらっしゅ', '演出', 'V入賞で金のボンが光ると入る、上位の確変なのだ。見た目が金ぴかになって、専用の曲「GOLDEN UTOPIA」が流れるぞ。', '元ネタ：「大海物語5ブラック」の上位ラッシュ（LT）。当たりやすさはふつうの確変とおなじで、見た目だけなのだ。'],
   ['V入賞', 'ぶいにゅうしょう', '当たり後', '最終ラウンドで、アタッカーの奥の「V」に玉が入ること。確変図柄で当たったときは、Vに入れないと確変にならぬのだ。', '右側の「V」のところを狙うのだぞ。'],
   ['連チャン', 'れんちゃん', '当たり後', '大当たりが連続して続くこと。「5連チャン」なら、5回続けて当たったということなのだ。', ''],
   ['ラッキートリガー', 'らっきーとりがー', '当たり後', '確変の図柄で当たっても、最終ラウンドのVに入らなければ、時短になってしまう仕組みなのだ。', 'Vを狙うのだぞ。'],
