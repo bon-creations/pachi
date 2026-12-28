@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hachi+Maru+Pop&display=swap">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>BON UTOPIA｜夢も、希望も、大当たりも！</title>
@@ -15,7 +15,7 @@
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   button, input, select, textarea { font-family: inherit; }
-  html, body { margin: 0; height: 100%; color: #3b2a00; font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; background: radial-gradient(ellipse at 50% 0, #4a3590, #150b2e 65%); }
+  html, body { font-synthesis: none; margin: 0; height: 100%; color: #3b2a00; font-family: "Hachi Maru Pop", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; background: radial-gradient(ellipse at 50% 0, #4a3590, #150b2e 65%); }
   #app { max-width: 560px; height: 100dvh; margin: 0 auto; position: relative; }
   /* ===== 筐体 ===== */
   #cab { height: 100%; display: flex; flex-direction: column; background: linear-gradient(180deg, #fffefa, #f1e6c6 55%, #fffaf0); border-left: 4px solid #d9ab3c; border-right: 4px solid #d9ab3c; box-shadow: 0 0 0 1px #8a6410, 0 0 46px rgba(255,200,90,.45); position: relative; }
@@ -50,7 +50,7 @@
   #panel { flex: none; display: flex; gap: 8px; padding: 7px 9px calc(7px + env(safe-area-inset-bottom)); background: linear-gradient(#fffdf4, #ead9a6); border-top: 3px solid #c9972b; align-items: stretch; box-shadow: 0 -3px 10px rgba(0,0,0,.3); position: relative; z-index: 2; }
   #info { flex: 1; min-width: 0; display: grid; grid-template-columns: 1.15fr 1fr; gap: 4px 6px; align-content: start; }
   .disp { background: linear-gradient(#1b1546, #090620); border: 2px solid #c9972b; border-radius: 9px; padding: 2px 8px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; color: #cdbb86; font-size: 10px; box-shadow: inset 0 0 8px rgba(0,0,0,.8), 0 1px 0 #fff; }
-  .disp b { font-size: 19px; color: #ffd86b; text-shadow: 0 0 8px rgba(255,190,40,.8); font-variant-numeric: tabular-nums; font-family: "Zen Maru Gothic", "Menlo", "Consolas", sans-serif; }
+  .disp b { font-size: 19px; color: #ffd86b; text-shadow: 0 0 8px rgba(255,190,40,.8); font-variant-numeric: tabular-nums; font-family: "Hachi Maru Pop", "Menlo", "Consolas", sans-serif; }
   .disp small { width: 100%; text-align: right; color: #9be5b2; font-size: 10px; font-variant-numeric: tabular-nums; margin-top: -3px; }
   #rateRow { grid-column: 1 / 3; display: flex; gap: 5px; align-items: center; }
   #rateRow .lb { font-size: 10px; font-weight: 800; color: #6b4b00; white-space: nowrap; }
@@ -121,7 +121,7 @@
     .pcStats div { background: rgba(255,255,255,.7); border: 1px solid #d3b062; border-radius: 8px; padding: 2px 8px; font-size: 11px; color: #7a5a10; }
     .pcStats b { display: block; font-size: 17px; color: #2a1a00; font-variant-numeric: tabular-nums; }
     .pcKeys { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; align-items: center; }
-    .pcKeys kbd { display: inline-block; min-width: 30px; text-align: center; padding: 0 7px; border: 1.5px solid #a87b12; border-bottom-width: 3px; border-radius: 7px; background: #fffbe8; font: 800 12px "Zen Maru Gothic", sans-serif; color: #4a3200; }
+    .pcKeys kbd { display: inline-block; min-width: 30px; text-align: center; padding: 0 7px; border: 1.5px solid #a87b12; border-bottom-width: 3px; border-radius: 7px; background: #fffbe8; font: 400 12px "Hachi Maru Pop", sans-serif; color: #4a3200; }
     .pcBtns { display: flex; flex-direction: column; gap: 7px; margin-top: auto; }
     .pcBtns button { flex: none; min-height: 40px; font-size: 13px; }
     #app { max-width: 600px; }
@@ -1089,7 +1089,7 @@ function drawHyoeSym(c, idx, x, y, w, h, bi) {
   const sc = Math.min((w - 6) / im.naturalWidth, (h - 6) / im.naturalHeight), iw = im.naturalWidth * sc, ih = im.naturalHeight * sc; c.drawImage(im, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
   c.restore(); c.save();
   const lb = d.kind === 'num' ? d.label : d.kind === 'star' ? '★' : d.kind === 'fever' ? 'F' : '';   // どの図柄かが分かるように、すみに小さく目印
-  if (lb) { const i = d.kind === 'num' ? +d.label - 1 : -1; c.fillStyle = 'rgba(20,10,50,.82)'; c.beginPath(); c.arc(x + 11, y + 11, 9, 0, 7); c.fill(); c.strokeStyle = d.kind === 'num' ? NUMCOL[i] : '#ffd43b'; c.lineWidth = 1.5; c.stroke(); c.fillStyle = d.kind === 'num' ? NUMCOL[i] : '#ffd43b'; c.font = '900 12px "Zen Maru Gothic", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(lb, x + 11, y + 11.5); }
+  if (lb) { const i = d.kind === 'num' ? +d.label - 1 : -1; c.fillStyle = 'rgba(20,10,50,.82)'; c.beginPath(); c.arc(x + 11, y + 11, 9, 0, 7); c.fill(); c.strokeStyle = d.kind === 'num' ? NUMCOL[i] : '#ffd43b'; c.lineWidth = 1.5; c.stroke(); c.fillStyle = d.kind === 'num' ? NUMCOL[i] : '#ffd43b'; c.font = '400 12px "Hachi Maru Pop", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(lb, x + 11, y + 11.5); }
   c.restore(); return true;
 }
 function drawSym(c, idx, x, y, w, h) {
@@ -1104,14 +1104,14 @@ function drawSym(c, idx, x, y, w, h) {
   }
   if (d.kind === 'bon') { roundRect(c, x, y, w, h, 8); c.clip(); drawBonFace(c, d.bon, x + 2, y + 2, w - 4, h - 4); }
   else if (d.kind === 'num') {
-    const i = +d.label - 1; c.font = `900 ${h * 0.78}px "Zen Maru Gothic", sans-serif`; c.lineWidth = 5; c.strokeStyle = '#1a0a3a'; c.strokeText(d.label, x + w / 2, y + h / 2 + 2);
+    const i = +d.label - 1; c.font = `400 ${h * 0.78}px "Hachi Maru Pop", sans-serif`; c.lineWidth = 5; c.strokeStyle = '#1a0a3a'; c.strokeText(d.label, x + w / 2, y + h / 2 + 2);
     c.fillStyle = NUMCOL[i]; if (i === SEVEN) { c.shadowColor = '#ffd86b'; c.shadowBlur = 10; } c.fillText(d.label, x + w / 2, y + h / 2 + 2);
   } else if (d.kind === 'star') {
     starPath(c, x + w / 2, y + h / 2 + 2, h * 0.42); c.fillStyle = '#ffd43b'; c.strokeStyle = '#a65c00'; c.lineWidth = 3; c.fill(); c.stroke();
-    c.fillStyle = '#fff'; c.font = 'bold 9px "Zen Maru Gothic", sans-serif'; c.fillText('STAR', x + w / 2, y + h - 8);
+    c.fillStyle = '#fff'; c.font = '400 9px "Hachi Maru Pop", sans-serif'; c.fillText('STAR', x + w / 2, y + h - 8);
   } else {
     const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#fff176'); g.addColorStop(0.5, '#ff9f1c'); g.addColorStop(1, '#e03131');
-    c.font = '900 17px "Zen Maru Gothic", sans-serif'; c.lineWidth = 4; c.strokeStyle = '#4a0d00'; c.strokeText('FEVER', x + w / 2, y + h / 2); c.fillStyle = g; c.fillText('FEVER', x + w / 2, y + h / 2);
+    c.font = '400 17px "Hachi Maru Pop", sans-serif'; c.lineWidth = 4; c.strokeStyle = '#4a0d00'; c.strokeText('FEVER', x + w / 2, y + h / 2); c.fillStyle = g; c.fillText('FEVER', x + w / 2, y + h / 2);
     c.fillStyle = '#ff6b3d'; c.beginPath(); c.moveTo(x + w / 2 - 12, y + h - 10); c.quadraticCurveTo(x + w / 2, y + h - 36, x + w / 2 + 12, y + h - 10); c.fill();
   }
   c.restore();
@@ -1130,7 +1130,7 @@ function drawFireworks(c, tt) {
 }
 const ease = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
 function outText(c, txt, x, y, size, fill, stroke) {
-  c.font = `900 ${size}px "Zen Maru Gothic", sans-serif`; c.lineWidth = Math.max(3, size / 7); c.strokeStyle = stroke || '#2a0a4a'; c.lineJoin = 'round'; c.strokeText(txt, x, y); c.fillStyle = fill; c.fillText(txt, x, y);
+  c.font = `400 ${size}px "Hachi Maru Pop", sans-serif`; c.lineWidth = Math.max(3, size / 7); c.strokeStyle = stroke || '#2a0a4a'; c.lineJoin = 'round'; c.strokeText(txt, x, y); c.fillStyle = fill; c.fillText(txt, x, y);
 }
 
 /* ---------- 予告の描画（液晶内） ---------- */
@@ -1256,7 +1256,7 @@ function drawReachScene(c, id, tr, P) {
     c.fillStyle = `rgba(255,160,40,${0.14 + pulse * 0.1})`; c.fillRect(lx, ly, lw, lh);
     drawBonFull(c, A[0], lx + 50, ly + lh + 4 - Math.abs(Math.sin(tr * 5)) * 10, 90, 1, false);
     for (let i = 0; i < 5; i++) { const q = (tr * 0.9 + i * 0.2) % 1; starPath(c, lx + 80 + (mx - lx - 80) * q, ly + 135 + (my - ly - 135) * q, 5); c.fillStyle = RB[i]; c.fill(); }
-    c.fillStyle = '#fff'; c.font = 'bold 12px "Zen Maru Gothic", sans-serif'; c.fillText(SYMBOL_NAMES[A[0]] + 'が揃えにいく！', mx + 20, ly + 140);
+    c.fillStyle = '#fff'; c.font = '400 12px "Hachi Maru Pop", sans-serif'; c.fillText(SYMBOL_NAMES[A[0]] + 'が揃えにいく！', mx + 20, ly + 140);
     if (p > 0.85) { c.fillStyle = `rgba(255,255,255,${(p - 0.85) * 5})`; c.fillRect(lx, ly, lw, lh); }
   } else if (id === 'story') {   /* ストーリーリーチ：3章で語られて、最後に揃えにいく */
     const ch = Math.min(2, Math.floor(p * 3)), pp = (p * 3) % 1, TX = [['ある日の ボンたち……', '友だちが ふえて……', '集まれば 無敵！'], ['ひとりでは 不安でも……', 'みんなの声が 聞こえて……', 'いっしょなら 大丈夫！']][P.pat % 2];
@@ -1270,7 +1270,7 @@ function drawReachScene(c, id, tr, P) {
     c.fillStyle = `rgba(60,200,140,${0.14 + pulse * 0.1})`; c.fillRect(lx, ly, lw, lh);
     [0, 1, 2].forEach(i => drawBonFull(c, A[i], lx + 44 + i * 76, ly + lh + 4 - Math.abs(Math.sin(tr * 5 + i * 0.8)) * 12, 78, 1, false));
     for (let i = 0; i < 9; i++) { const q = (tr * 0.8 + i * 0.11) % 1, sx = lx + 44 + (i % 3) * 76; starPath(c, sx + (mx - sx) * q, ly + 130 + (my - ly - 130) * q, 4.5); c.fillStyle = RB[i % 7]; c.fill(); }
-    c.fillStyle = '#fff'; c.font = 'bold 13px "Zen Maru Gothic", sans-serif'; c.fillText(tr > 1.2 ? 'せーの！みんなで！' : 'ボンたち集合！', mx, ly + 140);
+    c.fillStyle = '#fff'; c.font = '400 13px "Hachi Maru Pop", sans-serif'; c.fillText(tr > 1.2 ? 'せーの！みんなで！' : 'ボンたち集合！', mx, ly + 140);
     if (p > 0.88) { c.fillStyle = `rgba(255,255,255,${(p - 0.88) * 6})`; c.fillRect(lx, ly, lw, lh); }
   } else if (id === 'mini') {   /* ミニボンがどんどん集まる。多いほどアツい */
     c.fillStyle = `rgba(255,120,200,${0.12 + pulse * 0.1})`; c.fillRect(lx, ly, lw, lh);
@@ -1456,7 +1456,7 @@ function drawSpinScreen(c) {
     else if (spinning) { const mid = i === 1 && reach; const sp = mid ? (t - P.R < REACHES[P.reach].dur * 0.55 ? 10 : 4.5) : 15; idx = Math.floor(t * sp + i * 3) % SYM_DEFS.length; }
     else if (P) idx = P.sym[i];
     if (idx >= 0) { const off = spinning ? Math.sin(t * 40 + i) * 3 : 0; drawSym(c, idx, bx, by + off, 64, 78); }
-    else { c.fillStyle = 'rgba(255,216,107,.3)'; c.font = 'bold 30px "Zen Maru Gothic", sans-serif'; c.fillText('?', bx + 32, by + 40); }
+    else { c.fillStyle = 'rgba(255,216,107,.3)'; c.font = '400 30px "Hachi Maru Pop", sans-serif'; c.fillText('?', bx + 32, by + 40); }
     c.strokeStyle = (reach && i === 1) ? '#ffd86b' : 'rgba(255,255,255,.35)'; c.lineWidth = (reach && i === 1) ? 3 : 1.5; roundRect(c, bx, by, 64, 78, 8); c.stroke();
   }
   // ゾーン・激アツ（見せ方）
@@ -1478,8 +1478,8 @@ function drawSpinScreen(c) {
   if (spin) { title = '変動中…'; col = '#ffd86b'; sz = 15; }
   if (reach) { title = P.reach === 'niji' ? 'にじボンリーチ！' : P.reach === 'special' ? 'SPECIAL REACH!!' : 'リーチ！'; col = '#fff'; sz = 19; }
   if (lcd.phase === 'result') { title = 'ハズレ…'; col = '#9aa7d8'; sz = 17; }
-  c.fillStyle = col; c.font = `bold ${sz}px "Zen Maru Gothic", sans-serif`; c.fillText(title, lx + lw / 2, ly + 24);
-  if (reach && P.reach !== 'normal') { c.font = 'bold 10px "Zen Maru Gothic", sans-serif'; c.fillStyle = '#ffe9a8'; c.fillText(REACHES[P.reach].name, lx + lw / 2, ly + 38); }
+  c.fillStyle = col; c.font = `400 ${sz}px "Hachi Maru Pop", sans-serif`; c.fillText(title, lx + lw / 2, ly + 24);
+  if (reach && P.reach !== 'normal') { c.font = '400 10px "Hachi Maru Pop", sans-serif'; c.fillStyle = '#ffe9a8'; c.fillText(REACHES[P.reach].name, lx + lw / 2, ly + 38); }
   if (spin && P && P.reach && !lcd.skipped && !calm && P.M != null) {   /* 最後の決め直前の「ため」：画面のふちが暗くなって赤く脈打つ */
     const rem = P.M - t; if (rem > 0 && rem < 0.8) { const q = 1 - rem / 0.8, vg = c.createRadialGradient(lx + lw / 2, ly + lh / 2, lh * 0.25, lx + lw / 2, ly + lh / 2, lh * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(${60 + 120 * Math.abs(Math.sin(t * 14))|0},0,20,${0.55 * q})`); c.fillStyle = vg; c.fillRect(lx, ly, lw, lh); }
   }
@@ -1491,8 +1491,8 @@ function drawSpinScreen(c) {
       [[k, 1 - Math.min(1, f * 5)], [k + 1, Math.min(1, f * 5)]].forEach(([n, al]) => { const im = DEMO_IMG[((n % DEMO_IMG.length) + DEMO_IMG.length) % DEMO_IMG.length]; if (al <= 0 || !im.complete || !im.naturalWidth) return; const sc = Math.max(lw / im.naturalWidth, lh / im.naturalHeight), w = im.naturalWidth * sc, h = im.naturalHeight * sc; c.globalAlpha = al * 0.9; c.drawImage(im, lx + (lw - w) / 2, ly + (lh - h) / 2, w, h); }); c.globalAlpha = 1; }
     c.fillStyle = 'rgba(10,8,40,.38)'; c.fillRect(lx, ly, lw, lh);
     for (let i = 0; i < nn; i++) { const ph = (dt2 * 0.35 + i / nn) % 1, x = lx - 30 + ph * (lw + 60), y = ly + lh * 0.62 + Math.sin(dt2 * 3 + i * 1.7) * 8; const L2 = stkImgs('cut', i), im = L2 && L2[0]; if (im && im.complete && im.naturalWidth) { const w = 44, h = w * im.naturalHeight / im.naturalWidth; c.drawImage(im, x - w / 2, y - h / 2, w, h); } }
-    c.textAlign = 'center'; c.fillStyle = '#ffd86b'; c.font = 'bold 22px "Zen Maru Gothic", sans-serif'; c.globalAlpha = 0.85 + 0.15 * Math.sin(dt2 * 4); c.fillText('BON UTOPIA', lx + lw / 2, ly + lh * 0.3);
-    c.font = 'bold 12px "Zen Maru Gothic", sans-serif'; c.fillStyle = '#fff'; c.globalAlpha = Math.sin(dt2 * 3) > 0 ? 1 : 0.25; c.fillText('玉を打って あそんでね！', lx + lw / 2, ly + lh * 0.3 + 22); c.restore();
+    c.textAlign = 'center'; c.fillStyle = '#ffd86b'; c.font = '400 22px "Hachi Maru Pop", sans-serif'; c.globalAlpha = 0.85 + 0.15 * Math.sin(dt2 * 4); c.fillText('BON UTOPIA', lx + lw / 2, ly + lh * 0.3);
+    c.font = '400 12px "Hachi Maru Pop", sans-serif'; c.fillStyle = '#fff'; c.globalAlpha = Math.sin(dt2 * 3) > 0 ? 1 : 0.25; c.fillText('玉を打って あそんでね！', lx + lw / 2, ly + lh * 0.3 + 22); c.restore();
   }
 }
 /* ---------- 液晶：大当たり中の専用画面 ---------- */
@@ -1540,7 +1540,7 @@ function drawBonusScreen(c) {
   if (ph === 'finish') {
     outText(c, prem ? 'SPECIAL BONUS 終了' : 'BONUS 終了', mx, ly + 34, 18, '#fff');
     outText(c, '獲得 ' + bonus.gained + ' 玉', mx, ly + 84, 30, '#ffd86b');
-    c.fillStyle = '#fff'; c.font = 'bold 11px "Zen Maru Gothic", sans-serif'; c.fillText('タップでもどる', mx, ly + 112);
+    c.fillStyle = '#fff'; c.font = '400 11px "Hachi Maru Pop", sans-serif'; c.fillText('タップでもどる', mx, ly + 112);
     return;
   }
   outText(c, prem ? 'SPECIAL BONUS' : 'BONUS', mx, ly + 24, 22, prem ? '#ffe9a8' : '#ffd86b');
@@ -1599,7 +1599,7 @@ function drawLCD(c) {
   c.save(); roundRect(c, LCD.x, LCD.y, LCD.w, LCD.h, 10); c.clip();
   if (lcd.phase === 'intro' || lcd.phase === 'rounds' || lcd.phase === 'finish') drawBonusScreen(c); else { drawSpinScreen(c); try { drawOshiLcd(c); } catch (e) {} }
   // 保留ランプ
-  c.fillStyle = '#d8ccff'; c.font = '11px "Zen Maru Gothic", sans-serif'; c.fillText('保留', LCD.x + 46, LCD.y + LCD.h - 12);
+  c.fillStyle = '#d8ccff'; c.font = '11px "Hachi Maru Pop", sans-serif'; c.fillText('保留', LCD.x + 46, LCD.y + LCD.h - 12);
   for (let i = 0; i < LOTTERY.holdMax; i++) {
     const hx = LCD.x + 80 + i * 19, hy = LCD.y + LCD.h - 12;
     const has = i < state.queue.length; let col = '#fff', k = 'blue';
@@ -1613,17 +1613,17 @@ function drawLCD(c) {
     drawHoldShape(c, holdDesign(), hx2, hy2, col, k, has);
     { const q2 = has && state.queue[i], fa = q2 && q2.hflash ? (performance.now() - q2.hflash) / 600 : 2;   // 色が変わった瞬間に、光の輪がぱあっと広がる
       if (fa >= 0 && fa < 1) { c.save(); c.globalAlpha = 1 - fa; c.strokeStyle = '#fff'; c.lineWidth = 2; c.shadowColor = '#fff'; c.shadowBlur = 8; c.beginPath(); c.arc(hx, hy, 8 + fa * 14, 0, 7); c.stroke(); c.restore(); } }
-    if (has && hasTool('radar') && state.queue[i] && state.queue[i].win && state.queue[i].hshow && state.queue[i].hc && state.queue[i].hc !== 'blue') { c.fillStyle = '#ff3d6e'; c.font = 'bold 9px "Zen Maru Gothic", sans-serif'; c.textAlign = 'center'; c.fillText('当', hx, hy - 10); }   // 保留レーダー
+    if (has && hasTool('radar') && state.queue[i] && state.queue[i].win && state.queue[i].hshow && state.queue[i].hc && state.queue[i].hc !== 'blue') { c.fillStyle = '#ff3d6e'; c.font = '400 9px "Hachi Maru Pop", sans-serif'; c.textAlign = 'center'; c.fillText('当', hx, hy - 10); }   // 保留レーダー
   }
   { const need = needSide(), sdNow = sideOf(), ok = sdNow === need, blink = Math.floor(performance.now() / 380) % 2 === 0;
     const tx = need === 'R' ? '右打ち »' : '« 左打ち', cx = LCD.x + LCD.w / 2, cy = LCD.y + 10;
-    c.font = 'bold 10px "Zen Maru Gothic", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = '400 10px "Hachi Maru Pop", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
     const w = c.measureText(tx).width + 14;
     c.fillStyle = need === 'R' ? (ok || blink ? 'rgba(255,210,40,.92)' : 'rgba(255,210,40,.45)') : (ok ? 'rgba(80,200,120,.8)' : (blink ? 'rgba(80,200,120,.8)' : 'rgba(80,200,120,.4)'));
     if (!(lcd.plan && lcd.plan.reach && lcd.phase === 'spin' && lcd.stopped[0] && lcd.stopped[2] && !lcd.stopped[1])) { roundRect(c, cx - w / 2, cy - 7, w, 14, 7); c.fill(); c.fillStyle = need === 'R' ? '#3a2a00' : '#06310f'; c.fillText(tx, cx, cy); } }
   if (supportOn()) {
     const kk = MODE.k === 'kaku', txt = kk ? `確変 残り${MODE.left}` : `時短 残り${MODE.left}`;
-    c.font = 'bold 10px "Zen Maru Gothic", sans-serif'; c.textAlign = 'left'; const w = c.measureText(txt).width + 12;
+    c.font = '400 10px "Hachi Maru Pop", sans-serif'; c.textAlign = 'left'; const w = c.measureText(txt).width + 12;
     c.fillStyle = kk ? 'rgba(255,60,90,.88)' : 'rgba(40,150,255,.88)'; roundRect(c, LCD.x + 5, LCD.y + 3, w, 14, 7); c.fill();
     c.fillStyle = '#fff'; c.textBaseline = 'middle'; c.fillText(txt, LCD.x + 11, LCD.y + 10);
     if (G.chain >= 2) { c.textAlign = 'right'; c.fillStyle = '#ffe14d'; c.fillText(`${G.chain}連チャン`, LCD.x + LCD.w - 7, LCD.y + 10); }
@@ -1644,10 +1644,10 @@ function drawAttacker() {
   if (attAnim > 0) {
     const pl = 0.6 + 0.4 * Math.sin(now / 90); c.globalAlpha = attAnim;
     c.fillStyle = `rgba(255,216,107,${0.5 + pl * 0.4})`; c.shadowColor = '#ffd86b'; c.shadowBlur = 14; roundRect(c, ATT.x, ATT.y, ATT.w, ATT.h, 6); c.fill(); c.shadowBlur = 0;
-    c.fillStyle = '#3a1f00'; c.font = 'bold 12px "Zen Maru Gothic", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('▼ OPEN ▼', ATT.x + ATT.w / 2 - (bonus.round >= BONUS.rounds && KAKU_SYMS.has(bonus.sym) ? 10 : 0), ATT.y + ATT.h / 2);
+    c.fillStyle = '#3a1f00'; c.font = '400 12px "Hachi Maru Pop", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('▼ OPEN ▼', ATT.x + ATT.w / 2 - (bonus.round >= BONUS.rounds && KAKU_SYMS.has(bonus.sym) ? 10 : 0), ATT.y + ATT.h / 2);
     if (bonus.round >= BONUS.rounds && KAKU_SYMS.has(bonus.sym)) {   // 最終ラウンドのV（ここに入ると確変）
       c.fillStyle = bonus.v ? 'rgba(80,220,120,.9)' : `rgba(255,70,120,${0.6 + pl * 0.35})`; roundRect(c, ATT.x + ATT.w - 24, ATT.y, 24, ATT.h, 5); c.fill();
-      c.fillStyle = '#fff'; c.font = 'bold 12px "Zen Maru Gothic", sans-serif'; c.fillText('V', ATT.x + ATT.w - 12, ATT.y + ATT.h / 2 + 0.5);
+      c.fillStyle = '#fff'; c.font = '400 12px "Hachi Maru Pop", sans-serif'; c.fillText('V', ATT.x + ATT.w - 12, ATT.y + ATT.h / 2 + 0.5);
     }
     c.globalAlpha = 1;
   }
@@ -1915,7 +1915,7 @@ function sfxPush() { tone(180, 0.18, 'sawtooth', 0.35, 60); noise(0.25, 0.25, 70
 const RANKS = [['弱', '★', '#9ad0ff'], ['中', '★★', '#7dffb0'], ['強', '★★★', '#ffd24d'], ['激アツ', '★★★★', '#ff5a7a']];
 function drawRank(c, tier, label, x, y) {
   const r = RANKS[Math.max(0, Math.min(3, tier))], tx = `${label} ${r[1]} ${r[0]}`;
-  c.save(); c.font = 'bold 10px "Zen Maru Gothic", sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle';
+  c.save(); c.font = '400 10px "Hachi Maru Pop", sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle';
   const w = c.measureText(tx).width + 12; c.fillStyle = 'rgba(10,6,30,.72)'; roundRect(c, x, y - 7, w, 14, 7); c.fill();
   c.strokeStyle = r[2]; c.lineWidth = 1.2; roundRect(c, x, y - 7, w, 14, 7); c.stroke(); c.fillStyle = r[2]; c.fillText(tx, x + 6, y); c.restore();
 }
@@ -1924,7 +1924,7 @@ let pushEl = null;
 function showPush() {
   if (!pushEl) {
     pushEl = document.createElement('button'); pushEl.id = 'pushBtn'; pushEl.type = 'button'; pushEl.textContent = 'PUSH!';
-    pushEl.style.cssText = 'position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);z-index:70;width:108px;height:108px;border-radius:50%;border:5px solid #fff;background:radial-gradient(circle at 35% 30%,#ffb35a,#ff3d6e 70%);color:#fff;font:900 23px "Zen Maru Gothic",sans-serif;letter-spacing:.04em;box-shadow:0 0 28px #ff3d6e,0 8px 0 #9a1a3a;display:none;animation:pushPulse .5s infinite alternate';
+    pushEl.style.cssText = 'position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);z-index:70;width:108px;height:108px;border-radius:50%;border:5px solid #fff;background:radial-gradient(circle at 35% 30%,#ffb35a,#ff3d6e 70%);color:#fff;font:400 23px "Hachi Maru Pop",sans-serif;letter-spacing:.04em;box-shadow:0 0 28px #ff3d6e,0 8px 0 #9a1a3a;display:none;animation:pushPulse .5s infinite alternate';
     const st = document.createElement('style'); st.textContent = '@keyframes pushPulse{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.12)}}'; document.head.appendChild(st);
     pushEl.addEventListener('click', e => { e.stopPropagation(); pushDone(true); }); document.body.appendChild(pushEl);
   }
@@ -1941,12 +1941,12 @@ function showMini(kind) {
   lcd.btnMax = 5.2;
   if (!miniEl) {
     miniEl = document.createElement('div'); miniEl.id = 'miniGame';
-    miniEl.style.cssText = 'position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);z-index:70;width:min(86vw,340px);padding:12px 12px 14px;border-radius:18px;background:rgba(30,18,40,.86);border:3px solid #fff;color:#fff;font:900 16px/1.3 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;text-align:center;box-shadow:0 6px 22px rgba(0,0,0,.5);display:none;user-select:none;-webkit-user-select:none;touch-action:manipulation';
+    miniEl.style.cssText = 'position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);z-index:70;width:min(86vw,340px);padding:12px 12px 14px;border-radius:18px;background:rgba(30,18,40,.86);border:3px solid #fff;color:#fff;font:900 16px/1.3 "Hachi Maru Pop","Hiragino Maru Gothic ProN",sans-serif;text-align:center;box-shadow:0 6px 22px rgba(0,0,0,.5);display:none;user-select:none;-webkit-user-select:none;touch-action:manipulation';
     miniEl.addEventListener('click', e => e.stopPropagation()); miniEl.addEventListener('pointerdown', e => e.stopPropagation()); document.body.appendChild(miniEl);
   }
   miniEl.innerHTML = ''; miniEl.style.display = 'block'; sfxPushPrompt();
   const mk = (tag, css, html) => { const e = document.createElement(tag); e.style.cssText = css || ''; if (html != null) e.innerHTML = html; return e; };
-  const BTN = 'border:3px solid #fff;border-radius:14px;color:#fff;font:900 16px "Zen Maru Gothic",sans-serif;padding:10px 6px;cursor:pointer;';
+  const BTN = 'border:3px solid #fff;border-radius:14px;color:#fff;font:400 16px "Hachi Maru Pop",sans-serif;padding:10px 6px;cursor:pointer;';
   let ended = false;
   const fin = () => { if (ended) return; ended = true; clearInterval(miniTimer); setTimeout(() => { if (lcd.btnWait) { miniClose(); pushDone(true); } }, 750); };
   const good = () => { try { flash = 1; if (win) sfxSuper(); else sfxChance(); } catch (e) {} };
@@ -1997,13 +1997,13 @@ function showSelectBonus() {
   try {
     if (!selEl) {
       selEl = document.createElement('div'); selEl.id = 'selBonus';
-      selEl.style.cssText = 'position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:69;width:min(86vw,320px);padding:12px;border-radius:18px;background:rgba(30,18,40,.88);border:3px solid #ffd24d;color:#fff;font:900 16px/1.35 "Zen Maru Gothic",sans-serif;text-align:center;box-shadow:0 6px 22px rgba(0,0,0,.5);display:none';
+      selEl.style.cssText = 'position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:69;width:min(86vw,320px);padding:12px;border-radius:18px;background:rgba(30,18,40,.88);border:3px solid #ffd24d;color:#fff;font:900 16px/1.35 "Hachi Maru Pop",sans-serif;text-align:center;box-shadow:0 6px 22px rgba(0,0,0,.5);display:none';
       selEl.addEventListener('click', e => e.stopPropagation()); document.body.appendChild(selEl);
     }
     selEl.innerHTML = '<div style="margin-bottom:8px">SELECT BONUS！<br><span style="font-size:11px;font-weight:700;opacity:.8">どちらを選んでも、出玉は同じだよ</span></div>';
     const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px'; selEl.appendChild(row);
     [['あんしんルート', '#3fa564'], ['しょうぶルート', '#e0506a']].forEach(([n, c]) => {
-      const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.style.cssText = 'flex:1;padding:12px 4px;border-radius:12px;border:3px solid #fff;color:#fff;font:900 15px "Zen Maru Gothic",sans-serif;background:' + c + ';cursor:pointer';
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.style.cssText = 'flex:1;padding:12px 4px;border-radius:12px;border:3px solid #fff;color:#fff;font:400 15px "Hachi Maru Pop",sans-serif;background:' + c + ';cursor:pointer';
       b.addEventListener('click', e => { e.stopPropagation(); bonSay(n === 'あんしんルート' ? 'あんしんで いこう！' : 'しょうぶ だー！', lcd.plan ? lcd.plan.chars[0] | 0 : 0); try { sfxChance(); } catch (x) {} selEl.style.display = 'none'; });
       row.appendChild(b);
     });
@@ -2025,7 +2025,7 @@ function showSub(text, bi) {
   if (custom.sub === 'off') return;
   if (!subEl) {
     subEl = document.createElement('div'); subEl.id = 'bonSub';
-    subEl.style.cssText = 'position:fixed;left:50%;bottom:26%;transform:translateX(-50%);z-index:68;max-width:84vw;padding:8px 16px 9px;border-radius:14px;background:rgba(20,14,8,.82);border:2px solid #fff;color:#fff;font:900 17px/1.35 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;text-align:center;pointer-events:none;display:none;box-shadow:0 4px 14px rgba(0,0,0,.4)';
+    subEl.style.cssText = 'position:fixed;left:50%;bottom:26%;transform:translateX(-50%);z-index:68;max-width:84vw;padding:8px 16px 9px;border-radius:14px;background:rgba(20,14,8,.82);border:2px solid #fff;color:#fff;font:900 17px/1.35 "Hachi Maru Pop","Hiragino Maru Gothic ProN",sans-serif;text-align:center;pointer-events:none;display:none;box-shadow:0 4px 14px rgba(0,0,0,.4)';
     document.body.appendChild(subEl);
   }
   const bi2 = (bi >= 0 && bi < 7) ? bi : 0;
@@ -2678,7 +2678,7 @@ function renderStatic() {
   c.fillStyle = cg; roundRect(c, cx - 8, cy - 6, cw + 16, ch + 14, 7); c.fill();
   c.fillStyle = '#0a0a14'; roundRect(c, cx, cy, cw, ch, 4); c.fill();
   c.strokeStyle = '#ff3d6e'; c.lineWidth = 2.5; roundRect(c, cx - 6, cy - 4, cw + 12, ch + 10, 6); c.stroke();
-  c.fillStyle = '#fff3c0'; c.font = 'bold 9px "Zen Maru Gothic", sans-serif'; c.fillText('START', cx + cw / 2, cy + ch + 24);
+  c.fillStyle = '#fff3c0'; c.font = '400 9px "Hachi Maru Pop", sans-serif'; c.fillText('START', cx + cw / 2, cy + ch + 24);
   // ボン風の役物：チャッカーにリボンとほっぺ
   { const bx = cx - 7, by = cy - 5; c.save(); c.translate(bx, by); c.rotate(-0.4); c.fillStyle = '#e0689a'; c.strokeStyle = '#a03a6a'; c.lineWidth = 0.9;
     [-1, 1].forEach(d => { c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(d * 4, -6, d * 11, -4, d * 9, 1); c.bezierCurveTo(d * 11, 5, d * 4, 6, 0, 0); c.fill(); c.stroke(); });
@@ -2688,10 +2688,10 @@ function renderStatic() {
   const ag = c.createLinearGradient(0, ATT.y, 0, ATT.y + ATT.h); ag.addColorStop(0, '#2a1a4a'); ag.addColorStop(1, '#0f0828');
   c.fillStyle = ag; roundRect(c, ATT.x, ATT.y, ATT.w, ATT.h, 6); c.fill();
   c.strokeStyle = '#e8c15a'; c.lineWidth = 2; roundRect(c, ATT.x, ATT.y, ATT.w, ATT.h, 6); c.stroke();
-  c.fillStyle = '#e8c15a'; c.font = 'bold 9px "Zen Maru Gothic", sans-serif'; c.fillText('BON', ATT.x + ATT.w / 2, ATT.y + ATT.h / 2 + 1);
+  c.fillStyle = '#e8c15a'; c.font = '400 9px "Hachi Maru Pop", sans-serif'; c.fillText('BON', ATT.x + ATT.w / 2, ATT.y + ATT.h / 2 + 1);
   FR_COL.slice(0, 6).forEach((col, i) => { c.fillStyle = col; c.beginPath(); c.arc(ATT.x + 6 + i * ((ATT.w - 12) / 5), ATT.y + ATT.h + 3, 1.8, 0, 7); c.fill(); });
   // 袖入賞口（一般入賞口）
-  SODE.forEach(sd => { c.fillStyle = '#1a0f33'; roundRect(c, sd.x, sd.y, sd.w, sd.h, 4); c.fill(); c.strokeStyle = '#8fd0ff'; c.lineWidth = 1.6; roundRect(c, sd.x, sd.y, sd.w, sd.h, 4); c.stroke(); c.fillStyle = '#8fd0ff'; c.font = 'bold 8px "Zen Maru Gothic", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('5', sd.x + sd.w / 2, sd.y + sd.h / 2 + 0.5); });
+  SODE.forEach(sd => { c.fillStyle = '#1a0f33'; roundRect(c, sd.x, sd.y, sd.w, sd.h, 4); c.fill(); c.strokeStyle = '#8fd0ff'; c.lineWidth = 1.6; roundRect(c, sd.x, sd.y, sd.w, sd.h, 4); c.stroke(); c.fillStyle = '#8fd0ff'; c.font = '400 8px "Hachi Maru Pop", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('5', sd.x + sd.w / 2, sd.y + sd.h / 2 + 0.5); });
   // 発射口マーク
   c.fillStyle = '#ff8a00'; c.beginPath(); c.moveTo(24, H - 16); c.lineTo(32, H - 4); c.lineTo(16, H - 4); c.closePath(); c.fill();
   staticLayer = off;
@@ -2729,7 +2729,7 @@ function drawDen() {
   c.fillStyle = '#0a0a14'; roundRect(c, DEN.x, DEN.y, DEN.w, DEN.h, 3); c.fill();
   c.strokeStyle = open ? `hsl(${(t * 240) % 360},100%,65%)` : '#8a6410'; c.lineWidth = 2; roundRect(c, DEN.x - 2, DEN.y - 2, DEN.w + 4, DEN.h + 4, 4); c.stroke();
   if (!open) { c.strokeStyle = '#7a5410'; c.lineWidth = 5; c.beginPath(); c.moveTo(DEN.x - 5, DEN.y - 4); c.lineTo(DEN.x + DEN.w + 5, DEN.y + 2); c.stroke(); c.strokeStyle = '#ffeaa0'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(DEN.x - 5, DEN.y - 5); c.lineTo(DEN.x + DEN.w + 5, DEN.y + 1); c.stroke(); }
-  c.font = 'bold 8px "Zen Maru Gothic", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = open ? '#ffe14d' : 'rgba(255,255,255,.55)'; c.fillText('電チュー', DEN.x + DEN.w / 2, DEN.y + DEN.h + 11);
+  c.font = '400 8px "Hachi Maru Pop", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = open ? '#ffe14d' : 'rgba(255,255,255,.55)'; c.fillText('電チュー', DEN.x + DEN.w / 2, DEN.y + DEN.h + 11);
   c.restore();
 }
 function drawWindmills() {
@@ -2749,7 +2749,7 @@ function drawWindmills() {
 function drawSigns() {
   const c = ctx, t = performance.now() / 1000, rightOn = attOpen(); c.save(); c.scale(S, S);
   c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
-  const sign = (txt, x, y, on, col, fs) => { c.font = `900 ${fs}px "Zen Maru Gothic", sans-serif`; c.globalAlpha = on ? 0.7 + 0.3 * Math.sin(t * 9) : 0.38; c.strokeStyle = 'rgba(10,0,50,.8)'; c.lineWidth = 3; c.strokeText(txt, x, y); c.fillStyle = col; if (on) { c.shadowColor = col; c.shadowBlur = 10; } c.fillText(txt, x, y); c.shadowBlur = 0; };
+  const sign = (txt, x, y, on, col, fs) => { c.font = `400 ${fs}px "Hachi Maru Pop", sans-serif`; c.globalAlpha = on ? 0.7 + 0.3 * Math.sin(t * 9) : 0.38; c.strokeStyle = 'rgba(10,0,50,.8)'; c.lineWidth = 3; c.strokeText(txt, x, y); c.fillStyle = col; if (on) { c.shadowColor = col; c.shadowBlur = 10; } c.fillText(txt, x, y); c.shadowBlur = 0; };
   sign('▼右打ち▼', (CH.x + W - FRAME) / 2, CH.y0 + 14, rightOn, '#ffe14d', 11);
   const L = !rightOn, lx = 34;
   sign('▲', lx, 446, L, '#9be5ff', 11); sign('左', lx, 464, L, '#9be5ff', 12); sign('打', lx, 480, L, '#9be5ff', 12); sign('ち', lx, 496, L, '#9be5ff', 12);
@@ -2940,7 +2940,7 @@ const DEBUG_CODE = '8284';
   const ov = document.createElement('div'); ov.className = 'ov'; ov.id = 'dbgOv';
   ov.innerHTML = '<div class="box" style="width:min(80vw,300px)"><h2 style="font-size:20px">DEBUG</h2><div class="cc">数字を入力してね</div><input id="dbgIn" type="tel" inputmode="numeric" maxlength="8" autocomplete="off" style="width:80%;font-size:24px;text-align:center;letter-spacing:.3em;padding:6px;border:2px solid #c9972b;border-radius:10px;margin:6px 0"><div style="display:flex;gap:8px"><button id="dbgNg">やめる</button><button id="dbgOk" class="on">OK</button></div></div>';
   document.getElementById('cab').parentNode.appendChild(ov);
-  const badge = document.createElement('div'); badge.id = 'dbgBadge'; badge.textContent = 'DEBUG 打ち放題'; badge.style.cssText = 'position:fixed;left:6px;top:4px;z-index:60;background:#e03131;color:#fff;font:800 10px "Zen Maru Gothic", sans-serif;padding:2px 7px;border-radius:8px;display:none;pointer-events:none';
+  const badge = document.createElement('div'); badge.id = 'dbgBadge'; badge.textContent = 'DEBUG 打ち放題'; badge.style.cssText = 'position:fixed;left:6px;top:4px;z-index:60;background:#e03131;color:#fff;font:400 10px "Hachi Maru Pop", sans-serif;padding:2px 7px;border-radius:8px;display:none;pointer-events:none';
   document.body.appendChild(badge);
   const open = () => { ov.classList.add('show'); const i = document.getElementById('dbgIn'); i.value = ''; setTimeout(() => i.focus(), 50); };
   const close = () => ov.classList.remove('show');
@@ -3341,7 +3341,7 @@ function tRestart() { clearInterval(tTimer); tTimer = setInterval(() => { if ($(
 tShow(tIdx, false); tRestart();
 
 setInterval(() => { if (playing) saveGame(); }, 3000);
-try { if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('700 12px "Zen Maru Gothic"'), document.fonts.load('900 12px "Zen Maru Gothic"')]).then(() => { try { if (typeof staticLayer !== 'undefined' && staticLayer) renderStatic(); } catch (e) {} }).catch(() => {}); } catch (e) {}
+try { if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('400 12px "Hachi Maru Pop"'), document.fonts.load('400 12px "Hachi Maru Pop"')]).then(() => { try { if (typeof staticLayer !== 'undefined' && staticLayer) renderStatic(); } catch (e) {} }).catch(() => {}); } catch (e) {}
 /* ---------- 絵文字を自作アイコン（SVG）に置きかえる（端末の絵文字を使わない） ---------- */
 const EMO_SVG = {
   '🪙': '<circle cx="12" cy="12" r="10" fill="#ffd24d" stroke="#b57a12" stroke-width="1.6"/><circle cx="12" cy="12" r="6.4" fill="none" stroke="#d99a1c" stroke-width="1.4"/><path d="M12 8l1.2 2.5 2.7.3-2 1.9.6 2.7-2.5-1.4-2.5 1.4.6-2.7-2-1.9 2.7-.3z" fill="#fff4b8"/>',
@@ -3875,11 +3875,11 @@ function makeShareCanvas(forceBi) {
   for (let i = 0; i < 60; i++) { c.fillStyle = `hsla(${i * 37 % 360},100%,75%,.5)`; c.beginPath(); c.arc((i * 197) % W, (i * 89) % H, 2 + (i % 4), 0, 7); c.fill(); }
   c.textAlign = 'left'; c.textBaseline = 'alphabetic';
   const tg = c.createLinearGradient(60, 0, 620, 0); ['#ff6b6b', '#ffd86b', '#69db7c', '#4dabf7', '#b197fc'].forEach((col, i) => tg.addColorStop(i / 4, col));
-  c.font = '900 84px "Zen Maru Gothic", sans-serif'; c.fillStyle = tg; c.fillText('BON UTOPIA', 60, 120);
-  c.font = '700 30px "Zen Maru Gothic", sans-serif'; c.fillStyle = '#ffffffcc'; c.fillText('夢も、希望も、大当たりも！', 64, 170);
+  c.font = '400 84px "Hachi Maru Pop", sans-serif'; c.fillStyle = tg; c.fillText('BON UTOPIA', 60, 120);
+  c.font = '400 30px "Hachi Maru Pop", sans-serif'; c.fillStyle = '#ffffffcc'; c.fillText('夢も、希望も、大当たりも！', 64, 170);
   const hist = Array.isArray(G.hist) ? G.hist : [], best = hist.reduce((m, h) => Math.max(m, h.g | 0), 0);
   { /* データカウンター風のパネル：スランプグラフ＋数字（実機のホールのデータ表示みたいに） */
-    const px = 60, py = 196, pw = 640, ph = 372, W2 = '"Zen Maru Gothic", sans-serif';
+    const px = 60, py = 196, pw = 640, ph = 372, W2 = '"Hachi Maru Pop", sans-serif';
     c.save(); c.fillStyle = 'rgba(8,10,34,.82)'; roundRect(c, px, py, pw, ph, 18); c.fill(); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; c.stroke(); c.restore();
     c.font = '900 24px ' + W2; c.fillStyle = '#7df9ff'; c.fillText('DATA COUNTER', px + 22, py + 38);
     c.font = '700 20px ' + W2; c.fillStyle = '#ffffff99'; c.textAlign = 'right'; c.fillText('スランプグラフ', px + pw - 22, py + 38); c.textAlign = 'left';
@@ -3904,8 +3904,8 @@ function makeShareCanvas(forceBi) {
       c.font = '900 30px ' + W2; c.fillStyle = '#ffe14d'; c.fillText(b, cx0 + 12, cy0 + 56, 172);
     });
   }
-  c.font = '600 24px "Zen Maru Gothic", sans-serif'; c.fillStyle = '#ffffffb0'; c.fillText('完全無料・課金なし・換金なし', 64, 596);
-  c.font = '600 22px "Zen Maru Gothic", sans-serif'; c.textAlign = 'right'; c.fillText('bon-creations.github.io/pachi', W - 40, 596); c.textAlign = 'left';
+  c.font = '400 24px "Hachi Maru Pop", sans-serif'; c.fillStyle = '#ffffffb0'; c.fillText('完全無料・課金なし・換金なし', 64, 596);
+  c.font = '400 22px "Hachi Maru Pop", sans-serif'; c.textAlign = 'right'; c.fillText('bon-creations.github.io/pachi', W - 40, 596); c.textAlign = 'left';
   { // 推しボンがセリフを言う
     const bi = (typeof forceBi === 'number') ? forceBi : oshiBon(), n = G.rec.bestChain || 0, col = bi === 6 ? '#9b6bff' : BON_C[bi][2];
     let im = (bi === 5 || bi === 6) ? (charSymImgs(bi) || [])[0] : (artRaw(bi, 's', (G.life.wins || 0) % 4) || symImgs[bi]);   // てれ・にじは新しい1枚絵
@@ -3918,7 +3918,7 @@ function makeShareCanvas(forceBi) {
     c.beginPath(); c.moveTo(bx + 250, by + bh - 2); c.lineTo(bx + 290, by + bh + 52); c.lineTo(bx + 320, by + bh - 2); c.closePath(); c.fillStyle = '#fff'; c.fill();
     c.beginPath(); c.moveTo(bx + 250, by + bh); c.lineTo(bx + 290, by + bh + 52); c.lineTo(bx + 320, by + bh); c.strokeStyle = col; c.stroke(); c.restore();
     c.fillStyle = '#fff'; c.fillRect(bx + 256, by + bh - 6, 58, 10);
-    c.font = '900 32px "Zen Maru Gothic", sans-serif'; c.fillStyle = '#3a2a4a'; c.textAlign = 'center';
+    c.font = '400 32px "Hachi Maru Pop", sans-serif'; c.fillStyle = '#3a2a4a'; c.textAlign = 'center';
     const lines = []; let cur = ''; for (const ch of line) { if (c.measureText(cur + ch).width > bw - 50) { lines.push(cur); cur = ''; } cur += ch; } lines.push(cur);
     const ly0 = by + bh / 2 - (lines.length - 1) * 22 + 10; lines.forEach((t, i) => c.fillText(t, bx + bw / 2, ly0 + i * 44));
     c.textAlign = 'left';
@@ -5232,12 +5232,12 @@ function slSprite(k, idx) {
   const id = k === 6 ? 'b' + idx : 's' + k; if (sl.sp[id]) return sl.sp[id];
   const cv = document.createElement('canvas'); cv.width = 216; cv.height = 144; const c = cv.getContext('2d'); c.scale(2, 2); c.lineJoin = 'round'; c.lineCap = 'round';
   const W = 108, H = 72, cx = W / 2, cy = H / 2;
-  if (k === 0) { c.fillStyle = '#2f6fe0'; c.beginPath(); c.roundRect(10, 8, W - 20, H - 16, 12); c.fill(); c.lineWidth = 3; c.strokeStyle = '#fff'; c.stroke(); c.fillStyle = '#fff'; c.font = '900 17px "Zen Maru Gothic",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('REPLAY', cx, cy + 1); c.strokeStyle = '#bfe0ff'; c.lineWidth = 2.5; c.beginPath(); c.arc(cx, cy - 13, 6, .4, 5.2); c.stroke(); }
+  if (k === 0) { c.fillStyle = '#2f6fe0'; c.beginPath(); c.roundRect(10, 8, W - 20, H - 16, 12); c.fill(); c.lineWidth = 3; c.strokeStyle = '#fff'; c.stroke(); c.fillStyle = '#fff'; c.font = '400 17px "Hachi Maru Pop",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('REPLAY', cx, cy + 1); c.strokeStyle = '#bfe0ff'; c.lineWidth = 2.5; c.beginPath(); c.arc(cx, cy - 13, 6, .4, 5.2); c.stroke(); }
   else if (k === 1) { c.fillStyle = '#ffcf3a'; c.strokeStyle = '#8a5a00'; c.lineWidth = 3.5; c.beginPath(); c.moveTo(cx - 24, cy + 16); c.quadraticCurveTo(cx - 24, cy - 20, cx, cy - 22); c.quadraticCurveTo(cx + 24, cy - 20, cx + 24, cy + 16); c.lineTo(cx + 30, cy + 20); c.lineTo(cx - 30, cy + 20); c.closePath(); c.fill(); c.stroke(); c.fillStyle = '#ffe98a'; c.beginPath(); c.ellipse(cx - 9, cy - 5, 5, 11, .3, 0, 7); c.fill(); c.fillStyle = '#c47a00'; c.beginPath(); c.arc(cx, cy + 24, 6, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.arc(cx, cy - 25, 4, 0, 7); c.fill(); }
   else if (k === 2) { c.fillStyle = '#2f9e44'; c.strokeStyle = '#124d1f'; c.lineWidth = 3.5; c.beginPath(); c.ellipse(cx, cy + 2, 34, 25, 0, 0, 7); c.fill(); c.stroke(); c.strokeStyle = '#7ad66a'; c.lineWidth = 3; for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(cx + i * 13, cy - 22); c.quadraticCurveTo(cx + i * 17, cy + 2, cx + i * 13, cy + 26); c.stroke(); } }
   else if (k === 3) { c.strokeStyle = '#3d7a1f'; c.lineWidth = 3; c.beginPath(); c.moveTo(cx - 14, cy + 8); c.quadraticCurveTo(cx - 8, cy - 22, cx + 6, cy - 24); c.moveTo(cx + 14, cy + 10); c.quadraticCurveTo(cx + 12, cy - 18, cx + 6, cy - 24); c.stroke(); c.fillStyle = '#e03131'; c.strokeStyle = '#6b0f0f'; c.lineWidth = 3; [[cx - 14, cy + 14], [cx + 15, cy + 16]].forEach(([x, y]) => { c.beginPath(); c.arc(x, y, 12, 0, 7); c.fill(); c.stroke(); c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(x - 4, y - 4, 3.5, 0, 7); c.fill(); c.fillStyle = '#e03131'; }); }
-  else if (k === 4) { c.font = '900 64px "Zen Maru Gothic",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 9; c.strokeStyle = '#fff'; c.strokeText('7', cx, cy + 3); c.fillStyle = '#e8222a'; c.fillText('7', cx, cy + 3); c.lineWidth = 2; c.strokeStyle = '#7a0a10'; c.strokeText('7', cx, cy + 3); }
-  else if (k === 5) { c.fillStyle = '#222'; c.beginPath(); c.roundRect(8, 14, W - 16, H - 28, 6); c.fill(); c.strokeStyle = '#ffd43b'; c.lineWidth = 3; c.stroke(); c.fillStyle = '#ffd43b'; c.font = '900 22px "Zen Maru Gothic",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('BON', cx, cy + 1); }
+  else if (k === 4) { c.font = '400 64px "Hachi Maru Pop",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 9; c.strokeStyle = '#fff'; c.strokeText('7', cx, cy + 3); c.fillStyle = '#e8222a'; c.fillText('7', cx, cy + 3); c.lineWidth = 2; c.strokeStyle = '#7a0a10'; c.strokeText('7', cx, cy + 3); }
+  else if (k === 5) { c.fillStyle = '#222'; c.beginPath(); c.roundRect(8, 14, W - 16, H - 28, 6); c.fill(); c.strokeStyle = '#ffd43b'; c.lineWidth = 3; c.stroke(); c.fillStyle = '#ffd43b'; c.font = '400 22px "Hachi Maru Pop",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('BON', cx, cy + 1); }
   else { c.fillStyle = '#fff'; c.beginPath(); c.roundRect(4, 4, W - 8, H - 8, 9); c.fill(); }
   sl.sp[id] = cv; return cv;
 }
@@ -5371,20 +5371,20 @@ function slDraw(now) {
   if (mode === 'at') { bg.addColorStop(0, '#5a0f6a'); bg.addColorStop(1, '#2a0836'); } else if (mode === 'big' || mode === 'reg') { bg.addColorStop(0, '#7a4a00'); bg.addColorStop(1, '#3a2200'); } else { bg.addColorStop(0, '#1d2a6b'); bg.addColorStop(1, '#0d1238'); }
   c.fillStyle = bg; c.fillRect(0, 0, 360, 500);
   // ヘッダー
-  c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(0, 0, 360, 30); c.font = '900 14px "Zen Maru Gothic",sans-serif'; c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillStyle = '#ffe9a8'; c.fillText(`メダル ${s.medals}`, 10, 16); c.textAlign = 'center'; c.fillText(`${s.gs}G`, 180, 16); c.textAlign = 'right'; c.fillStyle = s.diff >= 0 ? '#9dffb0' : '#ffb0b0'; c.fillText(`差枚 ${s.diff >= 0 ? '+' : ''}${s.diff}`, 350, 16);
+  c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(0, 0, 360, 30); c.font = '400 14px "Hachi Maru Pop",sans-serif'; c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillStyle = '#ffe9a8'; c.fillText(`メダル ${s.medals}`, 10, 16); c.textAlign = 'center'; c.fillText(`${s.gs}G`, 180, 16); c.textAlign = 'right'; c.fillStyle = s.diff >= 0 ? '#9dffb0' : '#ffb0b0'; c.fillText(`差枚 ${s.diff >= 0 ? '+' : ''}${s.diff}`, 350, 16);
   // 液晶
   c.fillStyle = 'rgba(0,0,0,.45)'; c.beginPath(); c.roundRect(12, 38, 336, 168, 14); c.fill(); c.strokeStyle = mode === 'at' ? '#ff7ad6' : mode === 'n' ? '#6f8cff' : '#ffd43b'; c.lineWidth = 3; c.stroke();
   const kk = sl.lcdKey || (sl.lcdKey = slBonKey()); const im = slImg(kk); if (im.complete && im.naturalWidth) { c.save(); c.beginPath(); c.roundRect(20, 44, 150, 156, 10); c.clip(); const sc = Math.max(150 / im.naturalWidth, 156 / im.naturalHeight) ; c.drawImage(im, 20 + (150 - im.naturalWidth * sc) / 2, 44 + (156 - im.naturalHeight * sc) / 2, im.naturalWidth * sc, im.naturalHeight * sc); c.restore(); }
-  c.textAlign = 'left'; c.textBaseline = 'top'; c.fillStyle = '#fff'; c.font = '900 16px "Zen Maru Gothic",sans-serif';
+  c.textAlign = 'left'; c.textBaseline = 'top'; c.fillStyle = '#fff'; c.font = '400 16px "Hachi Maru Pop",sans-serif';
   const L1 = mode === 'at' ? 'BONラッシュ！' : mode === 'big' ? 'BIG BONUS' : mode === 'reg' ? 'REG BONUS' : (s.flag ? 'ボーナス成立中？' : '通常時'); c.fillText(L1, 182, 52);
-  c.font = '800 13px "Zen Maru Gothic",sans-serif'; c.fillStyle = '#ffe9a8';
-  if (mode === 'at') { c.fillText(`残り ${s.left}G`, 182, 76); c.fillText(`獲得 ${s.atTotal >= 0 ? '+' : ''}${s.atTotal}枚`, 182, 96); const nv = sl.phase === 'spin' && sl.role === 'bl' ? ['左', '中', '右'][sl.navi] : ''; c.fillStyle = '#9dffb0'; c.font = '900 15px "Zen Maru Gothic",sans-serif'; c.fillText(nv ? `ナビ：${nv}リールから！` : 'ベルが来たら、ナビに従って押そう', 182, 120, 160); }
+  c.font = '400 13px "Hachi Maru Pop",sans-serif'; c.fillStyle = '#ffe9a8';
+  if (mode === 'at') { c.fillText(`残り ${s.left}G`, 182, 76); c.fillText(`獲得 ${s.atTotal >= 0 ? '+' : ''}${s.atTotal}枚`, 182, 96); const nv = sl.phase === 'spin' && sl.role === 'bl' ? ['左', '中', '右'][sl.navi] : ''; c.fillStyle = '#9dffb0'; c.font = '400 15px "Hachi Maru Pop",sans-serif'; c.fillText(nv ? `ナビ：${nv}リールから！` : 'ベルが来たら、ナビに従って押そう', 182, 120, 160); }
   else if (mode === 'big' || mode === 'reg') { c.fillText(`残り ${s.left}G`, 182, 76); c.fillText(`獲得 ${s.bonTotal >= 0 ? '+' : ''}${s.bonTotal}枚`, 182, 96); c.fillStyle = '#9dffb0'; c.fillText('毎ゲームでベルがそろうよ', 182, 120); }
-  else { c.fillText(`天井まで あと ${Math.max(0, SL_P.ceil[s.setting - 1] - s.gs)}G`, 182, 76); c.fillStyle = '#cfe0ff'; c.font = '700 12px "Zen Maru Gothic",sans-serif'; c.fillText(`BIG ${s.nBig} ／ REG ${s.nReg} ／ AT ${s.nAt}`, 182, 98); c.fillText(`総ゲーム ${s.games}G`, 182, 116); }
-  c.fillStyle = '#fff'; c.font = '900 15px "Zen Maru Gothic",sans-serif'; c.textAlign = 'left'; const m = sl.msg || ''; if (m) { c.fillText(m, 182, 150, 160); }
-  if (sl.phase === 'idle' && !m) { c.font = '700 12px "Zen Maru Gothic",sans-serif'; c.fillText('レバーでスタート', 182, 150); }
+  else { c.fillText(`天井まで あと ${Math.max(0, SL_P.ceil[s.setting - 1] - s.gs)}G`, 182, 76); c.fillStyle = '#cfe0ff'; c.font = '400 12px "Hachi Maru Pop",sans-serif'; c.fillText(`BIG ${s.nBig} ／ REG ${s.nReg} ／ AT ${s.nAt}`, 182, 98); c.fillText(`総ゲーム ${s.games}G`, 182, 116); }
+  c.fillStyle = '#fff'; c.font = '400 15px "Hachi Maru Pop",sans-serif'; c.textAlign = 'left'; const m = sl.msg || ''; if (m) { c.fillText(m, 182, 150, 160); }
+  if (sl.phase === 'idle' && !m) { c.font = '400 12px "Hachi Maru Pop",sans-serif'; c.fillText('レバーでスタート', 182, 150); }
   // カットイン
-  if (sl.cut) { const t = (now - sl.cut.t) / 1000; if (t > 2.0) sl.cut = null; else { const a = Math.min(1, t * 6) * Math.min(1, (2.0 - t) * 3); c.save(); c.globalAlpha = a; c.fillStyle = sl.cut.strong ? 'rgba(255,60,120,.82)' : 'rgba(40,80,200,.8)'; c.fillRect(12, 80, 336, 70); const ci = slImg(sl.cut.key); if (ci.complete && ci.naturalWidth) { const h = 96, w = ci.naturalWidth * h / ci.naturalHeight; c.drawImage(ci, 18, 67, w, h); } c.fillStyle = '#fff'; c.font = '900 20px "Zen Maru Gothic",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 5; c.strokeStyle = 'rgba(0,0,0,.55)'; c.strokeText(sl.cut.text, 230, 115, 200); c.fillText(sl.cut.text, 230, 115, 200); c.restore(); } }
+  if (sl.cut) { const t = (now - sl.cut.t) / 1000; if (t > 2.0) sl.cut = null; else { const a = Math.min(1, t * 6) * Math.min(1, (2.0 - t) * 3); c.save(); c.globalAlpha = a; c.fillStyle = sl.cut.strong ? 'rgba(255,60,120,.82)' : 'rgba(40,80,200,.8)'; c.fillRect(12, 80, 336, 70); const ci = slImg(sl.cut.key); if (ci.complete && ci.naturalWidth) { const h = 96, w = ci.naturalWidth * h / ci.naturalHeight; c.drawImage(ci, 18, 67, w, h); } c.fillStyle = '#fff'; c.font = '400 20px "Hachi Maru Pop",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 5; c.strokeStyle = 'rgba(0,0,0,.55)'; c.strokeText(sl.cut.text, 230, 115, 200); c.fillText(sl.cut.text, 230, 115, 200); c.restore(); } }
   // リール
   c.fillStyle = '#111'; c.beginPath(); c.roundRect(6, 212, 348, 204, 12); c.fill();
   for (let i = 0; i < 3; i++) {
@@ -5398,8 +5398,8 @@ function slDraw(now) {
   if (sl.win && sl.phase !== 'idle') { const f = Math.floor(now / 160) % 2; if (f) { c.strokeStyle = '#ffd43b'; c.lineWidth = 4; sl.win.lines.forEach(li => { const L = SL_LINES[li]; c.beginPath(); L.forEach((row, j) => { const px = SLC.rx[j] + SLC.rw / 2, py = SLC.ry - 4 + 4 + SLC.ch * (row + 0.5); j ? c.lineTo(px, py) : c.moveTo(px, py); }); c.stroke(); }); } }
   if (now < sl.flash) { c.fillStyle = `rgba(255,255,255,${0.5 * (sl.flash - now) / 600})`; c.fillRect(6, 212, 348, 204); }
   // 下の表示
-  c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.roundRect(12, 424, 336, 66, 10); c.fill(); c.fillStyle = '#ffe9a8'; c.font = '800 13px "Zen Maru Gothic",sans-serif'; c.textAlign = 'left'; c.textBaseline = 'top';
-  c.fillText(`払い出し ${sl.lastPay}枚`, 22, 432); c.fillText(`投入 ${s.inn} ／ 払出 ${s.outn}`, 22, 454); c.textAlign = 'right'; c.fillStyle = '#cfe0ff'; c.font = '700 12px "Zen Maru Gothic",sans-serif'; c.fillText('7をねらえ！　BAR+7+7でREG', 346, 434); c.fillText('ベルは ナビの順に押そう', 346, 454, 200);
+  c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.roundRect(12, 424, 336, 66, 10); c.fill(); c.fillStyle = '#ffe9a8'; c.font = '400 13px "Hachi Maru Pop",sans-serif'; c.textAlign = 'left'; c.textBaseline = 'top';
+  c.fillText(`払い出し ${sl.lastPay}枚`, 22, 432); c.fillText(`投入 ${s.inn} ／ 払出 ${s.outn}`, 22, 454); c.textAlign = 'right'; c.fillStyle = '#cfe0ff'; c.font = '400 12px "Hachi Maru Pop",sans-serif'; c.fillText('7をねらえ！　BAR+7+7でREG', 346, 434); c.fillText('ベルは ナビの順に押そう', 346, 454, 200);
   c.restore();
 }
 function slUI() { const a = $('slAuto'); if (a) a.textContent = sl.auto ? 'オート ON' : 'オート OFF'; if (a) a.classList.toggle('on', sl.auto); }
