@@ -619,7 +619,7 @@ function gachaRoll(kind) {
   return ids[ids.length - 1];
 }
 const partOwned = key => Object.keys(PARTS).some(id => PARTS[id].key === key && (G.gacha.cards[id] || 0) > 0);
-let custom = { mode: 'auto', deco: 'on', frame: 'asia', hold: 'dot', fx: 'none', ykChar: 'auto', yk: {}, lcd: 'none', board: 'none', sym: 'normal', ball: 'silver', nail: 'gold', ui: 'gold', reach: 'none', art: 'new', oshiDeco: 'on', ethcol: 'off', bfx: 'none', bg: 'none', se: 'normal', hall: 'on', heart: 'on', voice: 'on', sub: 'on', toolsOff: {}, lastTab: 'look', ykHit: 'mid', ykFreq: 'normal' };
+let custom = { mode: 'auto', deco: 'on', frame: 'asia', hold: 'dot', fx: 'none', ykChar: 'auto', yk: {}, lcd: 'none', board: 'none', sym: 'normal', ball: 'silver', nail: 'gold', ui: 'gold', reach: 'none', art: 'new', oshiDeco: 'on', ethcol: 'off', bfx: 'none', bg: 'none', se: 'normal', hall: 'on', heart: 'on', voice: 'on', sub: 'on', toolsOff: {}, lastTab: 'look', ykHit: 'mid', ykFreq: 'normal', stMode: 'auto' };
 try { const sv = JSON.parse(localStorage.getItem('bonutopia_custom') || 'null'); if (sv && typeof sv === 'object') custom = Object.assign(custom, sv); } catch (e) {}
 if (!['wa', 'india', 'mexico', 'celtic', 'andes', 'asia', 'africa', 'mideast', 'bon0', 'bon1', 'bon2', 'bon3', 'bon4', 'bon5', 'bon6', 'oshi', 'last', 'spec'].includes(custom.frame)) custom.frame = 'asia';
 try { if (custom.frame === 'asia' && !localStorage.getItem('pachi_specFrame')) { custom.frame = 'spec'; localStorage.setItem('pachi_specFrame', '1'); } } catch (e) {}   // 初回だけ、スペックに合わせる枠に切りかえ（あとで自分で選びなおせる）   // 以前の枠（金・リボンなど）は、アジア風に切り替え
@@ -751,7 +751,7 @@ function cardView(i, big) {
 
 const MODE_W = { umi: { school: 2.2, 'bon-swarm': 1.6, burubu: 0.7 }, matsuri: { 'mini-step': 2.2, group: 1.6, 'step-up': 1.5 }, yoru: { burubu: 2.2, lag: 2.5, cutin: 1.4 } };
 const STAGE = { k: '', left: 0 }, STAGE_NAME = { umi: '海ステージ', matsuri: 'お祭りステージ', yoru: '夜ステージ', '': 'ふつうステージ' };
-const curMode = () => (custom.mode && custom.mode !== 'auto') ? custom.mode : STAGE.k;   // おまかせのときは、自動で移りかわるステージ
+const curMode = () => (MODE.k === 'kaku' && MODE.left <= KAKU_SPINS - 20 && custom.stMode && custom.stMode !== 'auto') ? (custom.stMode === 'plain' ? '' : custom.stMode) : (custom.mode && custom.mode !== 'auto') ? custom.mode : STAGE.k;   // ST後半30回転は選んだステージ（見た目と予告の出方だけ）   // おまかせのときは、自動で移りかわるステージ
 function stageStep() {   // 1回転ごとに呼ぶ。見せ方だけ（当たりの抽選には関係しない）
   if (custom.mode && custom.mode !== 'auto') return;
   if (MODE.k !== 'normal') { STAGE.left = 0; return; }
@@ -822,6 +822,7 @@ function planDirection(res) {
     P.hot = win ? rnd() < 0.3 : rnd() < 0.025;
     if (P.hot && (!P.reach || REACHES[P.reach].tier < 2)) { P.reach = win ? 'coop' : 'coop'; const L = 7.2 + rnd() * 1.0, R = L + 1.5; P.R = R; P.M = R + REACHES[P.reach].dur; P.stops = [L, P.M, R]; if (!win) { const ri = () => Math.floor(rnd() * n); const a = ri(); let b; do { b = ri(); } while (b === a); P.sym = [a, b, a]; } }
     P.hotAt = P.R < 90 ? Math.max(1.2, P.R - 1.4) : 4.5; }
+  P.kage = rnd() < (win ? 0.18 : 0.10) ? { at: 0.15, big: rnd() < (win ? 0.55 : 0.15), ch: P.chars[0] | 0 } : null;   // 変動の頭にボンの影が横切る（大きい影はチャンスアップ。見せ方だけ）
   P.dark = null;   // 図柄消灯→ぷるぷるゾーン：消灯のあとテンパイすれば大当たり濃厚（ハズレのときはテンパイしないまま終わる）
   if (P.reach && win && P.R < 90 && P.R > 4.4 && !P.hot && rnd() < 0.10) P.dark = { at: Math.max(0.8, P.R - 3.4), len: 3.0 };
   else if (!win && !P.reach && rnd() < 0.02) P.dark = { at: 1.4, len: 3.0 };
@@ -920,6 +921,7 @@ function updateLCD(dt) {
     if (P.chain && t >= P.chain.at) once('chain', () => { if (lcd.skipped) return; const ch = P.chain; if (ch.last) { ch.fake ? sfxLose() : sfxSuper(); } else { [660, 784, 988].slice(0, ch.step + 1).forEach((f, i) => tone(f, 0.14, 'triangle', 0.26, 0, i * 0.08)); } glossHint('先読み', 2500); });
     if (P.pre && t >= P.pre.at) once('pre', () => { if (!lcd.skipped) { sfxNiji(); toast('ボーナス確定！！'); } });
     if (P.lastST && t >= 0.2) once('lastst', () => { if (!lcd.skipped) { try { sfxHeart(1); sfxHeart(1); } catch (e) {} if (P.lastST === 1) toast('ST ラスト1回転！！'); } });
+    if (P.kage && t >= P.kage.at) once('kage', () => { if (!lcd.skipped) { P.kage.big ? sfxChance() : tone(520, 0.1, 'triangle'); } });
     if (P.dark && t >= P.dark.at) once('dark', () => { if (!lcd.skipped) { sfxZone(); glossHint('ぷるぷるゾーン', 1600); } });
     if (P.dark && t >= P.dark.at + P.dark.len - 0.3) once('dark2', () => { if (!lcd.skipped && P.reach) sfxChance(); });
     if (P.pre && P.pre.pearl && t >= P.pre.at + 1.2) once('pearl2', () => { if (!lcd.skipped) { try { sfxSuper(); } catch (e) {} } });
@@ -1403,6 +1405,12 @@ function drawExtras(c, P, t, lx, ly, lw, lh) {
       if (gone) { c.strokeStyle = '#ff3d6e'; c.lineWidth = 3; c.beginPath(); c.moveTo(x + 2, y0 + 4); c.lineTo(x + 28, y0 + 32); c.moveTo(x + 28, y0 + 4); c.lineTo(x + 2, y0 + 32); c.stroke(); }
     }
     c.restore();
+  }
+  // 変動の頭：ボンの影が横切る（小さいと通常、大きい影＋暗転はチャンス）
+  if (P.kage && t >= P.kage.at && t < P.kage.at + 1.8) {
+    const u = (t - P.kage.at) / 1.8, big = P.kage.big, sw = silOf(P.kage.ch), sc = big ? 2.4 : 0.9, W = 64 * sc, H = 78 * sc, x = lx - W + (lw + W * 2) * u, y = ly + lh * 0.5 - H / 2 + Math.sin(u * 9) * (big ? 6 : 14);
+    c.save(); c.beginPath(); c.rect(lx, ly, lw, lh); c.clip(); if (big) { c.fillStyle = `rgba(10,20,50,${0.45 * Math.sin(u * Math.PI)})`; c.fillRect(lx, ly, lw, lh); }
+    c.globalAlpha = big ? 0.92 : 0.6; c.drawImage(sw, x, y, W, H); c.restore();
   }
   // 図柄消灯→ぷるぷるゾーン
   if (P.dark && t >= P.dark.at && t < P.dark.at + P.dark.len) {
@@ -4760,6 +4768,8 @@ function openCustom(tab) {
     h += '</div><div class="bgmh">予告に出るボンちゃん（図鑑で解放したキャラだけ選べるよ）</div><div class="bgmsel" style="grid-template-columns:repeat(2,1fr)">';
     h += opt('ykc', 'auto', custom.ykChar === 'auto', 'おまかせ', 'ランダム', false);
     for (let i = 0; i < 7; i++) h += opt('ykc', i, custom.ykChar === i, SYMBOL_NAMES[i], '', !bonOpen(i));
+    h += '</div><div class="bgmh">ST後半30回転のステージ（確変の後半だけ。見た目と予告の出方が変わるよ）</div><div class="bgmsel" style="grid-template-columns:repeat(3,1fr)">';
+    h += opt('stm', 'auto', (custom.stMode || 'auto') === 'auto', 'そのまま', '今のステージ', false) + opt('stm', 'umi', custom.stMode === 'umi', '海', '', false) + opt('stm', 'matsuri', custom.stMode === 'matsuri', 'お祭り', '', false) + opt('stm', 'yoru', custom.stMode === 'yoru', '夜', '', false) + opt('stm', 'plain', custom.stMode === 'plain', 'ふつう', '', false);
     h += '</div><div class="bgmh">ボン魚群の期待度（My海カスタム風）</div><div class="bgmsel" style="grid-template-columns:repeat(3,1fr)">';
     h += opt('ykh', 'low', custom.ykHit === 'low', 'ひかえめ', 'ハズレでも出やすい', false) + opt('ykh', 'mid', (custom.ykHit || 'mid') === 'mid', 'ふつう', '', false) + opt('ykh', 'high', custom.ykHit === 'high', '熱め', '出たらアツい', false);
     h += '</div><div class="bgmh">予告が出る頻度（My海カスタム風）</div><div class="bgmsel" style="grid-template-columns:repeat(3,1fr)">';
@@ -4824,6 +4834,7 @@ function openCustom(tab) {
   });
   box.querySelectorAll('[data-fx]').forEach(b => b.onclick = () => { custom.fx = b.dataset.fx; saveCustom(); again(); });
   box.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { custom.mode = b.dataset.mode; saveCustom(); again(); });
+  box.querySelectorAll('[data-stm]').forEach(b => b.onclick = () => { custom.stMode = b.dataset.stm; saveCustom(); again(); });
   box.querySelectorAll('[data-ykh]').forEach(b => b.onclick = () => { custom.ykHit = b.dataset.ykh; saveCustom(); again(); });
   box.querySelectorAll('[data-ykf]').forEach(b => b.onclick = () => { custom.ykFreq = b.dataset.ykf; saveCustom(); again(); });
   box.querySelectorAll('[data-ykc]').forEach(b => b.onclick = () => { custom.ykChar = b.dataset.ykc === 'auto' ? 'auto' : +b.dataset.ykc; saveCustom(); again(); });
