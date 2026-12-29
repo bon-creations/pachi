@@ -2100,7 +2100,11 @@ function sideWarn() {
   lastSideWarn = now;
   toast(need === 'R' ? '右打ち！ 左に打つと玉がムダになるよ' : '左打ち！ 右に打つとヘソに入らないよ');
 }
+let autoStop = { win: false, low: 0 }; try { const v = JSON.parse(localStorage.getItem('bonutopia_autostop') || 'null'); if (v) autoStop = { win: !!v.win, low: v.low | 0 }; } catch (e) {}
+const saveAutoStop = () => { try { localStorage.setItem('bonutopia_autostop', JSON.stringify(autoStop)); } catch (e) {} };
+function stopAuto(msg) { if (!autoFire) return; autoFire = false; const b = $('bAuto'); if (b) { b.textContent = '連続発射 OFF'; b.classList.remove('on'); } if (msg) toast(msg); }
 function fireBall() {
+  if (autoFire && autoStop.low > 0 && !inBonus() && !debugMode && state.have <= autoStop.low) { stopAuto('持ち玉が' + autoStop.low + '個以下になったから、連続発射をおやすみしたよ'); return false; }
   if (autoFire && hasTool('hold') && needSide() === 'L' && state.queue.length >= LOTTERY.holdMax) return false;
   if (!playing || (state.have <= 0 && !inBonus() && !debugMode)) return false;
   if (balls.length >= CONFIG.maxBallsOnBoard) return false;
@@ -3144,6 +3148,7 @@ function grantWinPart() {   // 大当たりのたびに、まだ持っていな�
   G.gacha.cards[pick] = 1; G.rec.gacha++; return pick;
 }
 function onWin(res) {   // 当たりが確定して液晶が揃った時点の記録
+  if (autoStop.win) stopAuto('大当たり！ 連続発射をおやすみしたよ');
   winPick = null;   // 「ランダム」設定のとき、大当たりごとに曲を引き直す
   G.life.wins++; G.yuu = 0;
   const hidWas = (MODE.k === 'normal' && MODE.hid > 0) ? (MODE.hb ? 'back' : 'senpuku') : '';
@@ -4044,6 +4049,7 @@ function openSettings() {
     <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;margin-top:6px;color:#3a2a10">BGM<input type="range" id="stBgm" min="0" max="100" value="${Math.round(snd.bgm * 100)}" style="flex:1"></label>`);
   if (isPlay) h += row('台の種類（大当たりの確率・ラウンド）', `<div class="bgmsel" style="grid-template-columns:repeat(3,1fr)">${[10, 99, 199, 319, 399].filter(p => p !== 10 || debugMode).map(p => `<button data-prob="${p}" class="${LOTTERY.prob === p ? 'on' : ''}">1/${p}<small>${MACH[p].name}・${MACH[p].rounds}R</small></button>`).join('')}</div><div style="font-size:11px;color:#8a6a30;margin-top:4px">変えると、次の入賞から反映されるよ。</div>`);
   else h += row('台の確率（大当たり）', `<div style="font-size:12px;color:#6b4a1a">いまは 1/${LOTTERY.prob}。遊んでいる最中に、画面の「🎰 確率」から変えられるよ。</div>`);
+  h += row('連続発射の自動ストップ', `<div class="bgmsel" style="grid-template-columns:repeat(2,1fr)"><button id="stAsWin" class="${autoStop.win ? 'on' : ''}">大当たりで止める：${autoStop.win ? 'ON' : 'OFF'}</button><button id="stAsLow">持ち玉が少ないと止める：${autoStop.low ? autoStop.low + '個以下' : 'OFF'}</button></div>`);
   h += row('ほか', `<div class="bgmsel" style="grid-template-columns:repeat(2,1fr)"><button id="stHow">❓ 遊び方</button><button id="stData">📊 データ</button><button id="stCust">🎨 カスタム</button><button id="stShare">📸 シェア</button></div>`);
   h += `<div class="bgmsel" style="grid-template-columns:repeat(2,1fr);margin-top:12px"><button id="stBak">データのバックアップ</button><button id="stReload">最新版に読み込み直す</button></div><div style="font-size:11px;color:#8a6a30;margin-top:4px;line-height:1.5">バックアップのコードを保存しておけば、アプリを入れ直してもデータをもどせるよ。「読み込み直す」はデータを消さずに最新のページを取り直すよ。</div>`;
   h += `<div style="margin-top:8px"><button id="stTitle" type="button" style="flex:none;width:100%;min-height:40px;margin-bottom:8px">🏠 タイトル（メニュー）へもどる</button><button id="stInstall" type="button" style="flex:none;width:100%;min-height:40px">💻 アプリとしてインストール</button></div>`;
@@ -4084,6 +4090,8 @@ function openSettings() {
     };
   };
   $('stSnd').onclick = () => { $('bSnd').click(); again(); };
+  $('stAsWin').onclick = () => { autoStop.win = !autoStop.win; saveAutoStop(); toast(autoStop.win ? '大当たりで連続発射を止めるよ' : '大当たりでも止めないよ'); again(); };
+  $('stAsLow').onclick = () => { const L = [0, 50, 100, 300, 500], i = L.indexOf(autoStop.low); autoStop.low = L[(i + 1) % L.length]; saveAutoStop(); toast(autoStop.low ? '持ち玉が' + autoStop.low + '個以下で止めるよ' : '持ち玉では止めないよ'); again(); };
   $('stCalm').onclick = () => { setCalm(!calm); toast(calm ? '光の演出を弱めたよ' : '光の演出をふつうにしたよ'); again(); };
   const proxy = (id, hid) => { $(id).addEventListener('input', e => { $(hid).value = e.target.value; $(hid).dispatchEvent(new Event('input')); }); };
   proxy('stSe', 'vol'); proxy('stBgm', 'vol2'); $('stBall').addEventListener('input', e => { snd.ball = e.target.value / 100; saveVol(); });
