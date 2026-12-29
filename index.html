@@ -803,13 +803,19 @@ function planDirection(res) {
   P.flower = (win && P.reach && rnd() < 0.10) ? { at: P.R + 0.4 } : null;   // 花畑（出たら大当たり濃厚）
   P.shadow = (P.reach && rnd() < 0.35) ? { at: 1.1 } : null;   // 影絵（リーチになる図柄の影）
   P.erase = rnd() < 0.2 ? { at: 1.5, list: [0, 1, 2, 3, 4, 5, 6].filter(i => i !== P.sym[0] && i !== P.sym[2]).sort(() => rnd() - 0.5).slice(0, 3 + Math.floor(rnd() * 2)) } : null;   // ボンが図柄を消していく
+  { const zm = ({ few: 0.4, off: 0 })[custom.zenFreq] != null ? ({ few: 0.4, off: 0 })[custom.zenFreq] : 1;   // My BONカスタム：前兆予告の頻度（見せ方だけ）
+    if (zm < 1) { if (rnd() > zm) P.petal = null; }
+    P.chance = rnd() < (win ? 0.20 : 0.05) * zm ? { at: 2.4 + rnd() * 1.2 } : null;   // チャンス目予告：同じボンがそろって光る。連続するほどアツい
+    chanceStreak = P.chance ? chanceStreak + 1 : 0;
+    P.bubble = rnd() < (win ? 0.32 : 0.08) * zm ? { lv: 1 + (rnd() < (win ? 0.5 : 0.15) ? 1 : 0) + (rnd() < (win ? 0.3 : 0.05) ? 1 : 0) } : null;   // 泡・小魚の前兆：多いほどチャンス
+    P.bbc = rnd() < (win ? 0.12 : 0.02) ? { at: 3.0 + rnd() * 1.2 } : null; }   // ぶるぶるチェンジ：台が揺れて、予告がアツくなる
   P.freeze = (win && !P.premium && rnd() < 0.04 && (!P.reach || P.R > 5.2)) ? { at: 0.9 } : null;   // フリーズ（出たら大当たり濃厚・全回転）
   // 予告
   P.temple = MODE.k === 'kaku' && MODE.left > KAKU_SPINS - 20;   // ST前半20回転は「ボン遺跡ゾーン」（見た目だけ。予告が出やすい）
   const ykw = ({ few: [1.8, 1, 0.4], many: [0.5, 1, 1.9] })[custom.ykFreq] || [1, 1, 1];   // My海カスタム風：予告の頻度（当たりやすさは変わらない）
   let cntN = +wpick(['0', '1', '2'], k => DIR_CFG.yokokuCount[win ? 'win' : 'lose'][+k] * ykw[+k]);
   if (P.temple && cntN < 2 && rnd() < 0.45) cntN++;
-  const hitF = k => k !== 'school' ? 1 : custom.ykHit === 'high' ? (win ? 1.7 : 0.4) : custom.ykHit === 'low' ? (win ? 0.55 : 2.4) : 1;   // ボン魚群の期待度（見せ方だけ）
+  const hitF = k => k !== 'school' ? 1 : custom.ykHit === 'off' ? 0 : custom.ykHit === 'high' ? (win ? 1.7 : 0.4) : custom.ykHit === 'low' ? (win ? 0.55 : 2.4) : 1;   // ボン魚群の期待度（見せ方だけ）
   const yk = Object.keys(YOKOKU).filter(k => custom.yk[k] !== false && (!YOKOKU[k].oshi || typeof bgmCfg.sel === 'number')), used = {};   // OFFにした予告は出さない（当たりやすさは変わらない）
   for (let i = 0; i < cntN && yk.some(k => !used[k]); i++) {
     const id = wpick(yk.filter(k => !used[k]), k => YOKOKU[k][win ? 'winW' : 'loseW'] * modeW(k) * hitF(k)); used[id] = 1;
@@ -829,7 +835,7 @@ function planDirection(res) {
   else if (!win && !P.reach && rnd() < 0.02) P.dark = { at: 1.4, len: 3.0 };
   P.tier = Math.max(P.reach ? REACHES[P.reach].tier : 0, P.hot ? 3 : 0, ...P.yokoku.map(y => (y.tier != null ? y.tier : YOKOKU[y.id].tier)), P.premium ? 4 : 0);
   // 先告知：変動の頭で「ボーナス確定！」と光って、すぐ止まる（当たりのときだけ。ST中は出やすい）
-  if (win && !P.premium && !P.freeze && Math.random() < (MODE.k === 'kaku' ? 0.12 : 0.05)) { P.pre = { at: 0.25, pearl: Math.random() < 0.6 }; P.dark = null; P.reach = null; P.up = null; P.btn = null; P.yokoku = []; P.hot = false; P.zone = false; P.petal = null; P.ret = null; P.flower = null; P.shadow = null; P.erase = null; P.gi = 0; P.R = 99; P.stops = [2.0, 2.7, 3.4]; P.M = 3.4; P.sym = [res.symIdx, res.symIdx, res.symIdx]; P.tier = 4; }
+  if (win && !P.premium && !P.freeze && Math.random() < (custom.preFreq === 'off' ? 0 : custom.preFreq === 'max' ? 1 : (MODE.k === 'kaku' ? 0.12 : 0.05))) { P.pre = { at: 0.25, pearl: Math.random() < 0.6 }; P.dark = null; P.reach = null; P.up = null; P.btn = null; P.yokoku = []; P.hot = false; P.zone = false; P.petal = null; P.ret = null; P.flower = null; P.shadow = null; P.erase = null; P.gi = 0; P.R = 99; P.stops = [2.0, 2.7, 3.4]; P.M = 3.4; P.sym = [res.symIdx, res.symIdx, res.symIdx]; P.tier = 4; }
   return P;
 }
 
@@ -939,6 +945,8 @@ function updateLCD(dt) {
     if (P.dark && t >= P.dark.at + P.dark.len - 0.3) once('dark2', () => { if (!lcd.skipped && P.reach) sfxChance(); });
     if (P.pre && P.pre.pearl && t >= P.pre.at + 1.2) once('pearl2', () => { if (!lcd.skipped) { try { sfxSuper(); } catch (e) {} glossHint('ボーン！フラッシュ', 1600); } });
     if (P.zone && t >= 0.4) once('zone', () => { if (!lcd.skipped) sfxZone(); });
+    if (P.chance && t >= P.chance.at) once('chance', () => { if (!lcd.skipped) sfxYk(); });
+    if (P.bbc && t >= P.bbc.at) once('bbc', () => { if (!lcd.skipped) { shakeCab(1100); sfxChance(); P.tier = Math.max(P.tier || 0, 2); } });
     if (P.petal && t >= 0.2) once('petal', () => { if (!lcd.skipped && P.petal.col === 'pink') sfxChance(); });
     if (P.flower && t >= P.flower.at) once('flower', () => { if (!lcd.skipped) { sfxSuper(); bonSay('おはなばたけ！', P.chars[0] | 0); } });
     if (P.hot && t >= P.hotAt) once('hot', () => { if (!lcd.skipped) { sfxHot(); toast('激アツ！！'); } });
@@ -1383,6 +1391,28 @@ function drawExtras(c, P, t, lx, ly, lw, lh) {
       outText(c, '全回転！！', cx, cy, 40 + Math.sin(u * 14) * 3, '#fff');
     }
     c.restore();
+  }
+  // 泡・小魚の前兆
+  if (P.bubble && t > 0.3 && t < 5.2) {
+    const lv = P.bubble.lv, a = Math.min(1, (t - 0.3) / 0.5) * Math.min(1, (5.2 - t) / 0.6);
+    c.save(); c.globalAlpha = 0.85 * a; c.strokeStyle = '#bfefff'; c.lineWidth = 1.6;
+    for (let i = 0; i < lv * 9; i++) { const x = lx + (((i * 61) % 100) / 100) * lw + Math.sin(t * 2 + i) * 6, y = ly + lh - (((t - 0.3) * (34 + (i % 4) * 9) + i * 29) % (lh + 20)), r = 3 + (i % 4) * 1.6; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); }
+    c.font = '18px sans-serif'; c.textAlign = 'center'; for (let i = 0; i < lv; i++) { const x = lx + ((t * (30 + i * 12) + i * 90) % (lw + 40)) - 20, y = ly + 50 + i * 38; c.fillText('🐟', x, y); }
+    c.restore();
+  }
+  // チャンス目予告
+  if (P.chance && t > P.chance.at && t < P.chance.at + 1.7) {
+    const u = t - P.chance.at, a = Math.min(1, u * 5) * Math.min(1, (1.7 - u) * 4), im = STKSYM[(P.chars[0] | 0) % 7];
+    c.save(); c.globalAlpha = a; c.fillStyle = 'rgba(255,214,90,.25)'; c.fillRect(lx, ly + lh / 2 - 44, lw, 88);
+    if (im && im.complete && im.naturalWidth) { const hh = 64, ww = hh * im.naturalWidth / im.naturalHeight; [0.2, 0.5, 0.8].forEach(f => c.drawImage(im, lx + lw * f - ww / 2, ly + lh / 2 - hh / 2, ww, hh)); }
+    outText(c, chanceStreak >= 2 ? 'チャンス目！ ' + chanceStreak + '連続！' : 'チャンス目！', lx + lw / 2, ly + lh / 2 - 52, 22, '#fff6b0', '#7a3b00');
+    c.restore();
+  }
+  // ぶるぶるチェンジ
+  if (P.bbc && t > P.bbc.at && t < P.bbc.at + 1.6) {
+    const u = t - P.bbc.at, a = Math.min(1, u * 6) * Math.min(1, (1.6 - u) * 3), sh = Math.sin(u * 70) * 4;
+    c.save(); c.globalAlpha = 0.3 * a; const g = c.createLinearGradient(lx, ly, lx + lw, ly + lh); ['#ff4d4d', '#ffd24d', '#4dff88', '#4da3ff', '#c77dff'].forEach((col, i) => g.addColorStop(i / 4, col)); c.fillStyle = g; c.fillRect(lx, ly, lw, lh);
+    c.globalAlpha = a; outText(c, 'ぶるぶるチェンジ！！', lx + lw / 2 + sh, ly + 74 + sh, 26, '#fff', '#c2185b'); c.restore();
   }
   // 花びら前兆
   if (P.petal && t > 0.2 && t < 3.4) {
@@ -2122,7 +2152,7 @@ function sideWarn() {
 }
 /* BIGSEAスパーク風の先バレ予告「BON!スパーク」：入賞の瞬間に推しボンが飛び出して光る。見せ方だけ（抽選は変えない）。信頼度 0=出ない/50/100 */
 let sparkCfg = 0; try { const v = parseInt(localStorage.getItem('bonutopia_spark'), 10); if ([0, 50, 100].includes(v)) sparkCfg = v; } catch (e) {}
-let sparkFx = null;
+let sparkFx = null; let chanceStreak = 0;
 function sfxSpark() { [1319, 1760, 2093, 2637].forEach((f, i) => tone(f, 0.12, 'square', 0.14, 0, i * 0.05)); tone(2637, 0.4, 'triangle', 0.18, 0, 0.22); }
 function maybeSpark(res) {   // 抽選が決まったあとに、光らせるかだけ決める（当たり外れは変えない）
   if (!sparkCfg || inBonus() || res.chainLen) return;
@@ -4834,10 +4864,18 @@ function openBgm() { openCustom('bgm'); }
 function openCustom(tab) {
   bgmPreviewStop();
   tab = tab || custom.lastTab || 'look'; if (tab !== 'skin') { custom.lastTab = tab; saveCustom(); }
-  const tabs = [['look', '見た目'], ['hold', '保留'], ['yk', '予告'], ['snd', '音'], ['tool', 'ツール'], ['bgm', 'BGM']];
+  const tabs = [['look', '見た目'], ['my', 'My BON'], ['hold', '保留'], ['yk', '予告'], ['snd', '音'], ['tool', 'ツール'], ['bgm', 'BGM']];
   let h = '<h2 style="font-size:22px">🎨 カスタム</h2><div class="bgmsel" style="grid-template-columns:repeat(3,1fr);margin-bottom:8px">' + tabs.map(([k, n]) => `<button data-ctab="${k}" class="${tab === k ? 'on' : ''}">${n}</button>`).join('') + '</div>';
   const opt = (attr, val, on, label, sub, locked, img) => `<button ${locked ? 'disabled' : `data-${attr}="${val}"`} class="${on ? 'on' : ''}" style="${locked ? 'opacity:.45;' : ''}">${img ? `<img src="${img}" alt="" style="width:100%;border-radius:6px;display:block;margin-bottom:3px">` : ''}${label}<small>${locked ? '🔒 大当たりで入手' : (sub || '')}</small></button>`;
-  if (tab === 'hold') {
+  if (tab === 'my') {
+    const g3 = (ttl, attr, cur, arr) => `<div class="bgmh">${ttl}</div><div class="bgmsel" style="grid-template-columns:repeat(${arr.length},1fr)">` + arr.map(([v, n]) => opt(attr, v, cur === v, n, '', false)).join('') + '</div>';
+    h += '<div style="font-size:12px;color:#6b4a1a;margin-bottom:4px">My BONカスタム：予告の見せ方を好みに合わせて変えられるよ。どれを選んでも、当たりやすさ（確率・出玉）は変わらないよ。</div>';
+    h += g3('BON！スパーク（玉が入った瞬間に推しボンが光る）', 'spk', String(sparkCfg), [['0', '出ない'], ['50', '50%'], ['100', '100%']]);
+    h += g3('魚群の信頼度', 'ykh', custom.ykHit || 'mid', [['off', '出ない'], ['low', 'ひかえめ'], ['mid', 'ふつう'], ['high', '高め']]);
+    h += g3('一発告知（ボーン！フラッシュ）の頻度', 'pref', custom.preFreq || 'normal', [['off', '出ない'], ['normal', 'ふつう'], ['max', '100%']]);
+    h += g3('予告の頻度', 'ykf', custom.ykFreq || 'normal', [['few', 'すくなめ'], ['normal', 'ふつう'], ['many', 'おおめ']]);
+    h += g3('前兆予告（花びら・泡・チャンス目）の頻度', 'zenf', custom.zenFreq || 'normal', [['off', '出ない'], ['few', 'すくなめ'], ['normal', 'ふつう']]);
+  } else if (tab === 'hold') {
     h += '<div class="bgmh">保留ランプの見た目（変わるのは見た目だけ。当たりやすさは同じ）</div><div class="bgmsel">';
     const hd = holdDesign();
     h += opt('hold', 'dot', hd === 'dot', 'ふつう（まる）', '', false, holdPreview('dot'));
@@ -4923,6 +4961,9 @@ function openCustom(tab) {
   box.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { custom.mode = b.dataset.mode; saveCustom(); again(); });
   box.querySelectorAll('[data-stm]').forEach(b => b.onclick = () => { custom.stMode = b.dataset.stm; saveCustom(); again(); });
   box.querySelectorAll('[data-ykh]').forEach(b => b.onclick = () => { custom.ykHit = b.dataset.ykh; saveCustom(); again(); });
+  box.querySelectorAll('[data-spk]').forEach(b => b.onclick = () => { sparkCfg = +b.dataset.spk; try { localStorage.setItem('bonutopia_spark', sparkCfg); } catch (e) {} again(); });
+  box.querySelectorAll('[data-pref]').forEach(b => b.onclick = () => { custom.preFreq = b.dataset.pref; saveCustom(); again(); });
+  box.querySelectorAll('[data-zenf]').forEach(b => b.onclick = () => { custom.zenFreq = b.dataset.zenf; saveCustom(); again(); });
   box.querySelectorAll('[data-ykf]').forEach(b => b.onclick = () => { custom.ykFreq = b.dataset.ykf; saveCustom(); again(); });
   box.querySelectorAll('[data-ykc]').forEach(b => b.onclick = () => { custom.ykChar = b.dataset.ykc === 'auto' ? 'auto' : +b.dataset.ykc; saveCustom(); again(); });
   box.querySelectorAll('[data-yk]').forEach(b => b.onclick = () => { const k = b.dataset.yk; custom.yk[k] = custom.yk[k] === false; saveCustom(); again(); });
