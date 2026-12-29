@@ -894,7 +894,7 @@ function holdUpgrade() {
 function onStart() {
   sfxChucker(); chuckT = 0.3;
   if (state.queue.length < LOTTERY.holdMax) {
-    const res = drawLottery(); res.hc = pickHoldColor(res.win); res.hshow = res.hc === 'blue';
+    const res = drawLottery(); res.hc = pickHoldColor(res.win); res.hshow = res.hc === 'blue'; try { maybeSpark(res); } catch (e) {}
     if (state.queue.length >= 1 && (res.win ? Math.random() < 0.40 : Math.random() < 0.03)) res.chainLen = Math.min(3, state.queue.length + 1);   // 連続予告：何回転か前から、じわじわ盛りあがる（外れのときもたまにある）
     if (res.hc !== 'blue') setTimeout(() => { res.hshow = true; res.hflash = performance.now(); if (res.hc === 'zebra') G.rec.zebra = (G.rec.zebra | 0) + 1; dm('zebra'); if (res.hc === 'rainbow' || res.hc === 'zebra') sfxChance(); else sfxYk(); }, 650);   // 最初は青で入り、少しして色が変わる
     state.queue.push(res); sfxHold();
@@ -1632,10 +1632,26 @@ function drawStamps(c) {
   else if (ph === 'finish') drawStamp(c, 'omedeto', lx + lw - 50, ly + lh - 6, 94, Math.min(1, t * 3), t * 4);
   else if (ph === 'idle') { const k = Math.floor(now / 7) % 4, u = now % 7; drawStamp(c, ['yahoo', 'daisuki', 'onaka', 'saiko'][k], lx + 34, ly + lh - 8, 62, Math.min(1, u * 2, (7 - u) * 2) * 0.95, u * 3); }
 }
+function drawSpark(c) {
+  if (!sparkFx) return;
+  const lx = LCD.x, ly = LCD.y, lw = LCD.w, lh = LCD.h, u = performance.now() / 1000 - sparkFx.t0, D = 1.9;
+  if (u > D) { sparkFx = null; return; }
+  const ease = Math.min(1, u / 0.25), fade = Math.min(1, (D - u) * 3), fl = (Math.sin(u * 40) > 0) ? 1 : 0.55;
+  c.save(); c.globalAlpha = fade;
+  const g = c.createRadialGradient(lx + lw / 2, ly + lh, 10, lx + lw / 2, ly + lh, lw * 0.8);
+  g.addColorStop(0, 'rgba(255,240,140,' + (0.7 * fl) + ')'); g.addColorStop(1, 'rgba(255,200,60,0)');
+  c.fillStyle = g; c.fillRect(lx, ly, lw, lh);
+  const bi = typeof bgmCfg.sel === 'number' ? bgmCfg.sel : 0, im = STKSYM[bi];
+  if (im && im.complete && im.naturalWidth) { const hh = 88, ww = hh * im.naturalWidth / im.naturalHeight, y = ly + lh - 24 - hh * ease; c.drawImage(im, lx + lw / 2 - ww / 2, y, ww, hh); }
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 22px "Hachi Maru Pop", sans-serif'; c.lineWidth = 5; c.strokeStyle = '#7a3b00'; c.fillStyle = fl > 0.9 ? '#fff6b0' : '#ffd24d';
+  c.strokeText('BON！スパーク', lx + lw / 2, ly + lh - 12); c.fillText('BON！スパーク', lx + lw / 2, ly + lh - 12);
+  c.restore();
+}
 function drawLCD(c) {
   c.save(); c.textAlign = 'center'; c.textBaseline = 'middle';
   c.save(); roundRect(c, LCD.x, LCD.y, LCD.w, LCD.h, 10); c.clip();
   if (lcd.phase === 'intro' || lcd.phase === 'rounds' || lcd.phase === 'finish') { drawBonusScreen(c); try { drawStamps(c); } catch (e) {} } else { drawSpinScreen(c); try { drawStamps(c); } catch (e) {} }
+  try { drawSpark(c); } catch (e) {}
   // 保留ランプ
   c.fillStyle = '#d8ccff'; c.font = '11px "Hachi Maru Pop", sans-serif'; c.fillText('保留', LCD.x + 46, LCD.y + LCD.h - 12);
   for (let i = 0; i < LOTTERY.holdMax; i++) {
@@ -2103,6 +2119,16 @@ function sideWarn() {
   if (sd === 'M' || sd === need || now - lastSideWarn < 3500) return;
   lastSideWarn = now;
   toast(need === 'R' ? '右打ち！ 左に打つと玉がムダになるよ' : '左打ち！ 右に打つとヘソに入らないよ');
+}
+/* BIGSEAスパーク風の先バレ予告「BON!スパーク」：入賞の瞬間に推しボンが飛び出して光る。見せ方だけ（抽選は変えない）。信頼度 0=出ない/50/100 */
+let sparkCfg = 0; try { const v = parseInt(localStorage.getItem('bonutopia_spark'), 10); if ([0, 50, 100].includes(v)) sparkCfg = v; } catch (e) {}
+let sparkFx = null;
+function sfxSpark() { [1319, 1760, 2093, 2637].forEach((f, i) => tone(f, 0.12, 'square', 0.14, 0, i * 0.05)); tone(2637, 0.4, 'triangle', 0.18, 0, 0.22); }
+function maybeSpark(res) {   // 抽選が決まったあとに、光らせるかだけ決める（当たり外れは変えない）
+  if (!sparkCfg || inBonus() || res.chainLen) return;
+  const a = 0.2, pw = 1 / LOTTERY.prob;
+  const p = res.win ? a : (sparkCfg === 50 ? a * pw / (1 - pw) : 0);
+  if (Math.random() < p) setTimeout(() => { sparkFx = { t0: performance.now() / 1000 }; sfxSpark(); }, 120);
 }
 let autoStop = { win: false, low: 0 }; try { const v = JSON.parse(localStorage.getItem('bonutopia_autostop') || 'null'); if (v) autoStop = { win: !!v.win, low: v.low | 0 }; } catch (e) {}
 const saveAutoStop = () => { try { localStorage.setItem('bonutopia_autostop', JSON.stringify(autoStop)); } catch (e) {} };
@@ -4060,6 +4086,7 @@ function openSettings() {
     <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;margin-top:6px;color:#3a2a10">BGM<input type="range" id="stBgm" min="0" max="100" value="${Math.round(snd.bgm * 100)}" style="flex:1"></label>`);
   if (isPlay) h += row('台の種類（大当たりの確率・ラウンド）', `<div class="bgmsel" style="grid-template-columns:repeat(3,1fr)">${[10, 99, 199, 319, 399].filter(p => p !== 10 || debugMode).map(p => `<button data-prob="${p}" class="${LOTTERY.prob === p ? 'on' : ''}">1/${p}<small>${MACH[p].name}・${MACH[p].rounds}R</small></button>`).join('')}</div><div style="font-size:11px;color:#8a6a30;margin-top:4px">変えると、次の入賞から反映されるよ。</div>`);
   else h += row('台の確率（大当たり）', `<div style="font-size:12px;color:#6b4a1a">いまは 1/${LOTTERY.prob}。遊んでいる最中に、画面の「🎰 確率」から変えられるよ。</div>`);
+  h += row('BON！スパーク（先バレ予告）', `<div class="bgmsel" style="grid-template-columns:repeat(3,1fr)">${[0, 50, 100].map(v => `<button data-spk="${v}" class="${sparkCfg === v ? 'on' : ''}">${v ? v + '%' : '出ない'}</button>`).join('')}</div><div style="font-size:11px;opacity:.8">玉が入った瞬間に推しボンが光ったら大チャンス。見せ方だけで、当たりやすさは変わらないよ</div>`);
   h += row('連続発射の自動ストップ', `<div class="bgmsel" style="grid-template-columns:repeat(2,1fr)"><button id="stAsWin" class="${autoStop.win ? 'on' : ''}">大当たりで止める：${autoStop.win ? 'ON' : 'OFF'}</button><button id="stAsLow">持ち玉が少ないと止める：${autoStop.low ? autoStop.low + '個以下' : 'OFF'}</button></div>`);
   h += row('ほか', `<div class="bgmsel" style="grid-template-columns:repeat(2,1fr)"><button id="stHow">❓ 遊び方</button><button id="stData">📊 データ</button><button id="stCust">🎨 カスタム</button><button id="stShare">📸 シェア</button></div>`);
   h += `<div class="bgmsel" style="grid-template-columns:repeat(2,1fr);margin-top:12px"><button id="stBak">データのバックアップ</button><button id="stReload">最新版に読み込み直す</button></div><div style="font-size:11px;color:#8a6a30;margin-top:4px;line-height:1.5">バックアップのコードを保存しておけば、アプリを入れ直してもデータをもどせるよ。「読み込み直す」はデータを消さずに最新のページを取り直すよ。</div>`;
@@ -4102,6 +4129,7 @@ function openSettings() {
   };
   $('stSnd').onclick = () => { $('bSnd').click(); again(); };
   $('stAsWin').onclick = () => { autoStop.win = !autoStop.win; saveAutoStop(); toast(autoStop.win ? '大当たりで連続発射を止めるよ' : '大当たりでも止めないよ'); again(); };
+  document.querySelectorAll('[data-spk]').forEach(b => b.onclick = () => { sparkCfg = +b.dataset.spk; try { localStorage.setItem('bonutopia_spark', sparkCfg); } catch (e) {} toast(sparkCfg ? 'BON！スパーク ' + sparkCfg + '%' : 'BON！スパークは出さないよ'); again(); });
   $('stAsLow').onclick = () => { const L = [0, 50, 100, 300, 500], i = L.indexOf(autoStop.low); autoStop.low = L[(i + 1) % L.length]; saveAutoStop(); toast(autoStop.low ? '持ち玉が' + autoStop.low + '個以下で止めるよ' : '持ち玉では止めないよ'); again(); };
   $('stCalm').onclick = () => { setCalm(!calm); toast(calm ? '光の演出を弱めたよ' : '光の演出をふつうにしたよ'); again(); };
   const proxy = (id, hid) => { $(id).addEventListener('input', e => { $(hid).value = e.target.value; $(hid).dispatchEvent(new Event('input')); }); };
