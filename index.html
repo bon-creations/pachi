@@ -1099,7 +1099,7 @@ function hyoeSym(idx, bi) { const L = charSymImgs(bi); if (!L || !L.length) retu
 function drawHyoeSym(c, idx, x, y, w, h, bi) {
   const im = hyoeSym(idx, bi), d = SYM_DEFS[idx]; if (!im) return false;
   c.save(); roundRect(c, x, y, w, h, 8); c.clip();
-  if (SYM_BG[bi]) { c.fillStyle = SYM_BG[bi]; c.fillRect(x, y, w, h); }   // 透明なステッカーなので、うすい下地をしく
+  { c.fillStyle = 'rgba(45,32,105,.5)'; c.fillRect(x, y, w, h); }   // 透明なステッカーなので、うすい下地をしく
   const sc = Math.min((w - 6) / im.naturalWidth, (h - 6) / im.naturalHeight), iw = im.naturalWidth * sc, ih = im.naturalHeight * sc; c.drawImage(im, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
   c.restore(); c.save();
   const lb = d.kind === 'num' ? d.label : d.kind === 'star' ? '★' : d.kind === 'fever' ? 'F' : '';   // どの図柄かが分かるように、すみに小さく目印
@@ -1112,7 +1112,7 @@ function drawSym(c, idx, x, y, w, h) {
   if (d.kind === 'bon' && (d.bon === 0 || d.bon === 1 || d.bon === 2 || d.bon === 3 || d.bon === 4 || d.bon === 5 || d.bon === 6)) {   /* 通常図柄のおこ・ひょえ = 新しい絵に */
     const L = charSymImgs(d.bon), im = L && L[d.bon === 0 ? 1 : d.bon === 1 ? 2 : 0];   // てれ・にじは1枚だけ（L[0]）
     if (im && im.complete && im.naturalWidth) {
-      roundRect(c, x, y, w, h, 8); c.clip(); if (SYM_BG[d.bon]) { c.fillStyle = SYM_BG[d.bon]; c.fillRect(x, y, w, h); }
+      roundRect(c, x, y, w, h, 8); c.clip(); { c.fillStyle = 'rgba(45,32,105,.5)'; c.fillRect(x, y, w, h); }
       const sc = Math.min((w - 6) / im.naturalWidth, (h - 6) / im.naturalHeight), iw = im.naturalWidth * sc, ih = im.naturalHeight * sc; c.drawImage(im, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); c.restore(); return;
     }
   }
@@ -1624,7 +1624,10 @@ function drawStamps(c) {
     if (lcd.res.win) drawStamp(c, 'yatta', lx + lw - 50, ly + lh - 6, 94, 1, t * 5);
     else if (P && P.reach) drawStamp(c, 'muri', lx + lw - 44, ly + lh - 6, 84, Math.max(0, 1 - t * 0.5), t * 5);
   }
-  else if (ph === 'rounds') { const k = Math.floor(now / 4) % 4, u = now % 4; if (u < 2.6) drawStamp(c, ['daisuki', 'saiko', 'yahoo', 'omedeto'][k], lx + lw - 42, ly + 92, 74, Math.min(1, (2.6 - u) * 3), u * 4); }
+  else if (ph === 'rounds') {
+    { const bi = typeof bgmCfg.sel === 'number' ? bgmCfg.sel : -1, im = bi >= 0 ? STKSYM[bi] : null;   // 推しボンが、大当たり中ぴょんぴょん応援
+      if (im && im.complete && im.naturalWidth) { const hh = 66, ww = hh * im.naturalWidth / im.naturalHeight, hop = Math.abs(Math.sin(now * 5)) * 7; c.save(); c.globalAlpha = 0.95; c.drawImage(im, lx + 8, ly + lh - 24 - hh - hop, ww, hh); c.restore(); } }
+    const k = Math.floor(now / 4) % 4, u = now % 4; if (u < 2.6) drawStamp(c, ['daisuki', 'saiko', 'yahoo', 'omedeto'][k], lx + lw - 42, ly + 92, 74, Math.min(1, (2.6 - u) * 3), u * 4); }
   else if (ph === 'intro') drawStamp(c, 'yatta', lx + lw - 50, ly + lh - 6, 94, Math.min(1, t * 3), t * 5);
   else if (ph === 'finish') drawStamp(c, 'omedeto', lx + lw - 50, ly + lh - 6, 94, Math.min(1, t * 3), t * 4);
   else if (ph === 'idle') { const k = Math.floor(now / 7) % 4, u = now % 7; drawStamp(c, ['yahoo', 'daisuki', 'onaka', 'saiko'][k], lx + 34, ly + lh - 8, 62, Math.min(1, u * 2, (7 - u) * 2) * 0.95, u * 3); }
