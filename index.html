@@ -292,6 +292,7 @@
           <button id="bSet" aria-label="設定">⚙ 設定</button>
         </div>
         <div id="toolRow">
+          <button id="bPause">⏸ 一時停止</button>
           <button id="bSpeed">🔒倍速</button>
           <button id="bBest" style="display:none">🤖ベスト角度</button>
           <span class="tchip" id="tmRate" style="display:none"></span><span class="tchip" id="tmPL" style="display:none"></span><span class="tchip" id="tmNav" style="display:none"></span><span class="tchip" id="tmCh" style="display:none"></span><span class="tchip" id="tmYuu" style="display:none"></span><span class="tchip" id="tmExp" style="display:none"></span><span class="tchip" id="tmLast" style="display:none"></span><button id="bNail" style="display:none">🔍釘ヨミ</button>
@@ -3084,6 +3085,13 @@ cv.addEventListener('pointerdown', e => {
   if (lcd.phase === 'intro' || lcd.phase === 'finish') skipEffect();
 });
 lcdCv.addEventListener('pointerdown', () => skipEffect());
+function setPause(v) {
+  if (v && !playing) return; paused = !!v;
+  const b = $('bPause'); if (b) { b.textContent = paused ? '▶ 再開' : '⏸ 一時停止'; b.classList.toggle('on', paused); }
+  try { paused ? pauseAllAudio() : resumeAllAudio(); } catch (e) {}
+  toast(paused ? '一時停止中（もういちど押すと再開）' : '再開！');
+}
+$('bPause').addEventListener('click', () => setPause(!paused));
 $('bAuto').addEventListener('click', () => {
   autoFire = !autoFire;
   $('bAuto').textContent = '連続発射 ' + (autoFire ? 'ON' : 'OFF');
@@ -3288,7 +3296,7 @@ function renderMenu() {
     save.rate = r; state.have += RATES[r].lend; lentAdded += RATES[r].lend; autoCount(); G.sess = { out: 0, lent: RATES[r].lend, counted: 0, rate: r }; state.plays++; G.life.plays++; beginPlay(true);
   });
 }
-function showMenu() { bgmStop(); playing = false; firing = false; autoFire = false; $('bAuto').textContent = '連続発射 OFF'; $('bAuto').classList.remove('on'); returnBalls(); saveGame(); renderMenu(); $('empty').classList.remove('show'); $('menu').classList.add('show'); }
+function showMenu() { if (paused) { paused = false; const pb = $('bPause'); if (pb) { pb.textContent = '⏸ 一時停止'; pb.classList.remove('on'); } } bgmStop(); playing = false; firing = false; autoFire = false; $('bAuto').textContent = '連続発射 OFF'; $('bAuto').classList.remove('on'); returnBalls(); saveGame(); renderMenu(); $('empty').classList.remove('show'); $('menu').classList.add('show'); }
 function returnBalls() { state.have += balls.length; balls = []; }
 function hasSession() { return state.have + state.shimo > 0 || lcd.phase !== 'idle' || state.queue.length > 0 || !!pendingLoaded; }
 function beginPlay() {
@@ -5187,7 +5195,9 @@ loadGame(); bfFab(); const __lr = loginCheck(); renderMenu();
 let last = performance.now(), acc = 0, simMul = 1;
 $('bSpeed').addEventListener('click', () => { if (!ownTool('speed')) { toast('倍速は景品交換所の「ツール」で買えるよ（3000UB）'); return; } simMul = simMul === 1 ? 2 : simMul === 2 ? 3 : 1; $('bSpeed').textContent = '倍速 ×' + simMul; $('bSpeed').classList.toggle('on', simMul > 1); });
 $('bBest').addEventListener('click', () => { if (!playing) return; findBestAngle(); });   /* 打ち出し・玉・図柄の動きを速くする（音は変わらない） */
+let paused = false;
 function frame(now) {
+  if (paused) { last = now; requestAnimationFrame(frame); return; }
   let dt = (now - last) / 1000; last = now;
   if (dt > 1 / 20) dt = 1 / 20;
   dt *= simMul;
